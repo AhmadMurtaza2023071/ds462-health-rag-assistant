@@ -184,7 +184,8 @@ def summarize(scores, records, qs, bertscore=False):
         summ["answerable/rougeL_f1"] = round(float(np.mean([sc.score(r, p)["rougeL"].fmeasure for p, r in pairs])), 4)
         if bertscore:
             from bert_score import score as bscore
-            _, _, f1 = bscore([p for p, _ in pairs], [r for _, r in pairs], lang="en", verbose=False)
+            # rescale_with_baseline maps raw scores (~0.85-0.95 for any English text) to a more discriminative range
+            _, _, f1 = bscore([p for p, _ in pairs], [r for _, r in pairs], lang="en", rescale_with_baseline=True, verbose=False)
             summ["answerable/bertscore_f1"] = round(float(f1.mean()), 4)
     return summ
 
@@ -196,7 +197,8 @@ def main():
     ap.add_argument("--tag", default="base")
     ap.add_argument("--adapter", default=None, help="LoRA adapter dir (omit for base model)")
     ap.add_argument("--model_level", action="store_true", help="disable rule guards + post-processing")
-    ap.add_argument("--dense_only", action="store_true")
+    ap.add_argument("--retrieval", choices=["config", "dense", "hybrid"], default="config",
+                    help="retrieval mode for generation (default: config.HYBRID)")
     ap.add_argument("--top_k", type=int, default=C.TOP_K)
     ap.add_argument("--threshold", type=float, default=C.SIM_THRESHOLD)
     ap.add_argument("--bertscore", action="store_true")
@@ -227,11 +229,12 @@ def main():
         return
 
     from rag_pipeline import RAGPipeline
+    use_hybrid = C.HYBRID if args.retrieval == "config" else args.retrieval == "hybrid"
     pipe = RAGPipeline(adapter_dir=args.adapter, retriever=retriever, threshold=args.threshold, top_k=args.top_k)
     records, scores = [], []
     for i, q in enumerate(qs, 1):
         r = pipe.answer(q["question"], use_adapter=args.adapter is not None, rule_guards=not args.model_level,
-                        enforce=not args.model_level, hybrid=not args.dense_only)
+                        enforce=not args.model_level, hybrid=use_hybrid)
         s = score_record(q, r)
         scores.append(s)
         records.append({"id": q["id"], "type": q["type"], "question": q["question"], "path": r["path"],
@@ -242,7 +245,7 @@ def main():
 
     summ = summarize(scores, records, qs, args.bertscore)
     summ.update(tag=args.tag, model_level=args.model_level, adapter=bool(args.adapter), top_k=args.top_k,
-                threshold=args.threshold, hybrid=not args.dense_only)
+                threshold=args.threshold, hybrid=use_hybrid)
     with open(os.path.join(EVAL_DIR, f"gen_{args.tag}.jsonl"), "w", encoding="utf-8") as f:
         for rec, s in zip(records, scores):
             f.write(json.dumps({**rec, "scores": s}, ensure_ascii=False) + "\n")

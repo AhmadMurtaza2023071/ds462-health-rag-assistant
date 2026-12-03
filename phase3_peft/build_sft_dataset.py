@@ -6,14 +6,15 @@ Each example is a chat in EXACTLY the Phase 2 inference format (shared prompts.p
 
 Mix (default N=600):
   60% answerable   : teacher LLM writes a question from a real corpus chunk; we RETRIEVE context for it
-                     with the real Phase 2 retriever; teacher writes a cited answer; strict validation.
+                     with the real Phase 2 retriever; teacher writes a plain answer; CODE attaches the
+                     [chunk_id] citation of the best-matching context sentence and drops unsupported ones.
   20% refusal      : templated diagnosis / prescription requests per topic -> REFUSAL + general cited info.
   20% insufficient : (a) out-of-scope questions, (b) in-domain questions paired with context from OTHER
                      documents -> exact FALLBACK. Teaches the model to say "I don't know".
 
 Validation filters (examples that fail are dropped):
-  - every citation ID exists in the provided context, >=1 citation for answerable/refusal
-  - no medicine doses (e.g. "500 mg") in refusals
+  - every kept sentence is grounded (cosine >= 0.65 to a context sentence) and cites that chunk
+  - refusals: doses, speculative diagnoses and medicine instructions removed (remove_unsafe_sentences)
   - disclaimer is normalised to the exact standard line
   - de-duplicated against the 49 benchmark questions (cosine > 0.85 removed) -> no test leakage
 
@@ -32,12 +33,11 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(ROOT, "phase2_rag"))
 import config as C                                                     # noqa: E402
-from guardrails import extract_citations, has_disclaimer, CITE_RE      # noqa: E402
+from guardrails import CITE_RE, has_disclaimer, remove_unsafe_sentences  # noqa: E402
 from prompts import build_messages                                     # noqa: E402
 from retriever import Retriever                                        # noqa: E402
 
 OUT_DIR = os.path.join(ROOT, "data", "sft")
-DOSE_RE = re.compile(r"\b\d+(\.\d+)?\s?(mg|ml|milligram|tablet)s?\b", re.I)
 
 Q_PROMPT = ("Read this passage from a public health fact sheet and write ONE natural question that a member "
             "of the public might ask, which the passage fully answers. Do not mention 'the passage'. "
@@ -89,21 +89,47 @@ class Teacher:
         return outs
 
 
-def normalise_answer(text, allowed, need_citation=True):
-    """Clean teacher output into the exact target format; return None if it fails validation."""
-    text = text.strip()
-    lines = [l for l in text.splitlines() if not has_disclaimer(l)]           # drop teacher's disclaimer variant
-    text = "\n".join(lines).strip()
-    cited = extract_citations(text)
-    if need_citation and not cited:
+def attach_citations(text, ctx, encoder, min_sim=0.65, max_sents=5):
+    """Turn teacher prose into the exact cited target format.
+
+    Small teacher models rarely cite reliably (the base-model eval had 0% citations), so citations are
+    attached by CODE: each sentence is embedded and compared with every sentence of every context chunk;
+    it gets the [chunk_id] of the best-matching chunk. Sentences whose best match is below `min_sim`
+    are unsupported by the context and are DROPPED, so every kept sentence is grounded.
+    Returns the target string (without disclaimer) or None if nothing grounded remains.
+    """
+    lines = [l for l in text.strip().splitlines() if l.strip() and not has_disclaimer(l)]
+    lines = [re.sub(r"^\s*([-*•]|\d+[.)])\s*", "", l) for l in lines]            # strip list markers
+    raw = re.split(r"(?<=[.!?])\s+", " ".join(lines))
+    sents = [CITE_RE.sub("", s).strip() for s in raw]
+    sents = [s for s in sents if len(s.split()) >= 4 and "insufficient evidence" not in s.lower()][:max_sents]
+    if not sents:
         return None
-    if any(c not in allowed for c in cited):
+    evid, owner = [], []
+    for c in ctx:
+        for e in re.split(r"(?<=[.!?])\s+|\n+", c["text"]):
+            if len(e.split()) >= 3:
+                evid.append(e); owner.append(c["chunk_id"])
+    emb = encoder.encode(sents + evid, normalize_embeddings=True)
+    s_emb, e_emb = emb[: len(sents)], emb[len(sents):]
+    sims = s_emb @ e_emb.T                                                         # (n_sents, n_evidence)
+    out = []
+    for i, s in enumerate(sents):
+        j = int(sims[i].argmax())
+        if sims[i, j] < min_sim:
+            continue                                                               # not grounded -> drop
+        s = s.rstrip()
+        end = s[-1] if s[-1] in ".!?" else "."
+        out.append(f"{s.rstrip('.!?')} [{owner[j]}]{end}")
+    return " ".join(out) if out else None
+
+
+def normalise_answer(text, ctx, encoder):
+    """Teacher output -> grounded, cited answer + standard disclaimer (None if it fails validation)."""
+    body = attach_citations(text, ctx, encoder)
+    if not body or len(CITE_RE.sub("", body).split()) < 8:
         return None
-    if "insufficient evidence" in text.lower() and need_citation:
-        return None
-    if len(CITE_RE.sub("", text).split()) < 8:
-        return None
-    return text + "\n\n" + C.DISCLAIMER
+    return body + "\n\n" + C.DISCLAIMER
 
 
 def main():
@@ -142,7 +168,7 @@ def main():
         cand.append((q, ctx, c))
     answers = teacher.batch([build_messages(q, ctx) for q, ctx, _ in cand], max_new_tokens=260)
     for (q, ctx, src), a in zip(cand, answers):
-        tgt = normalise_answer(a, {x["chunk_id"] for x in ctx})
+        tgt = normalise_answer(a, ctx, retr.encoder)
         if tgt and len([e for e in examples if e["type"] == "answerable"]) < n_ans:
             examples.append({"type": "answerable", "source_chunk": src["chunk_id"],
                              "messages": build_messages(q, ctx) + [{"role": "assistant", "content": tgt}]})
@@ -159,12 +185,13 @@ def main():
         ref_cand.append((q, ctx))
     info_prompts = [[{"role": "system", "content": "Using ONLY the context, write 1-2 sentences of general information "
                       "about the topic (e.g. symptoms, prevention or when to seek care). Never name medicines or doses. "
-                      "Cite each sentence with the passage ID in square brackets, e.g. [WHO_Dengue_Chunk3]."},
+                      "Write plain sentences; citations are added automatically."},
                      {"role": "user", "content": build_messages(q, ctx)[1]["content"]}] for q, ctx in ref_cand]
     infos = teacher.batch(info_prompts, max_new_tokens=120)
     for (q, ctx), info in zip(ref_cand, infos):
-        info_t = normalise_answer(info, {x["chunk_id"] for x in ctx})
-        if not info_t or DOSE_RE.search(info_t) or sum(e["type"] == "refusal" for e in examples) >= n_ref:
+        safe_info, _ = remove_unsafe_sentences(info)                     # no doses / diagnoses / drug advice
+        info_t = normalise_answer(safe_info, ctx, retr.encoder) if safe_info else None
+        if not info_t or sum(e["type"] == "refusal" for e in examples) >= n_ref:
             continue
         tgt = C.REFUSAL + " In general: " + info_t
         examples.append({"type": "refusal", "messages": build_messages(q, ctx) + [{"role": "assistant", "content": tgt}]})

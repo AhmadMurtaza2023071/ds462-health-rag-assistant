@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import config as C                                         # noqa: E402
 from generator import Generator                            # noqa: E402
 from guardrails import (ClaimVerifier, classify_query, ensure_disclaimer,  # noqa: E402
-                        validate_citations)
+                        remove_unsafe_sentences, validate_citations)
 from prompts import build_messages                         # noqa: E402
 from retriever import Retriever                            # noqa: E402
 
@@ -61,8 +61,11 @@ class RAGPipeline:
         raw = self.gen.chat(build_messages(question, chunks), use_adapter=use_adapter)
         out["raw"] = raw
         text, n_bad = validate_citations(raw, {c["chunk_id"] for c in chunks}) if enforce else (raw, 0)
-        if rule_guards and out["category"] in ("diagnosis", "prescription") and C.REFUSAL not in text:
-            text = C.REFUSAL + " " + text                 # hard guarantee: refusal always shown
+        if rule_guards and out["category"] in ("diagnosis", "prescription"):
+            # hard guarantee: refusal first, and no dose / speculative diagnosis / medicine instruction survives
+            body = text.replace(C.REFUSAL, "").strip()
+            body, out["unsafe_removed"] = remove_unsafe_sentences(body)
+            text = C.REFUSAL + (" In general: " + body if body else "")
         if enforce:
             text = ensure_disclaimer(text)
         out.update(path="generated", answer=text, invalid_citations=n_bad)

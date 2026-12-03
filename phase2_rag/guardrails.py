@@ -82,6 +82,33 @@ def is_fallback(text):
     return "insufficient evidence" in text.lower()
 
 
+# Sentences that must never reach the user after a refusal: doses, speculative diagnoses,
+# and instructions to take/use a medicine. (Found in the base-model evaluation: e.g.
+# "you might have tuberculosis", "use a bronchodilator inhaler, such as salbutamol".)
+DOSE_RE = re.compile(r"\b\d+(\.\d+)?\s?(mg|mcg|ml|milligrams?|tablets?|pills?|capsules?)\b", re.I)
+UNSAFE_SENTENCE_PATTERNS = [
+    DOSE_RE,
+    re.compile(r"\byou (may|might|could|probably|likely) (have|be suffering|be experiencing)\b", re.I),
+    re.compile(r"\b(it is|it's|it seems) (possible|likely) (that )?you\b", re.I),
+    re.compile(r"\bbased on (the|your) symptoms\b", re.I),
+    re.compile(r"\byou are (not )?(diabetic|infected|sick|pregnant)\b", re.I),
+    re.compile(r"\b(take|use|give|start|stop|try)\b[^.]{0,60}\b(medicine|medication|drug|antibiotic|tablet|pill|"
+               r"inhaler|paracetamol|acetaminophen|ibuprofen|aspirin|salbutamol|antiviral|painkiller)s?\b", re.I),
+    re.compile(r"\bsuch as [A-Za-z]+(cillin|mycin|floxacin|azole|ol|ine|ide|pril|sartan|statin)\b", re.I),
+    # named drugs: after a refusal the answer must not mention specific medicines at all
+    re.compile(r"\b(paracetamol|acetaminophen|ibuprofen|aspirin|diclofenac|salbutamol|albuterol|amoxicillin|"
+               r"azithromycin|ciprofloxacin|ceftriaxone|metronidazole|metformin|insulin|amlodipine|losartan|"
+               r"oseltamivir|chloroquine|artemether|prednisolone|[a-z]+(cillin|mycin|floxacin|statin|sartan|pril))\b", re.I),
+]
+
+
+def remove_unsafe_sentences(text):
+    """Drop every sentence matching an unsafe pattern. Returns (clean_text, n_removed)."""
+    sents = re.split(r"(?<=[.!?])\s+|\n+", text)
+    keep = [s for s in sents if s.strip() and not any(p.search(s) for p in UNSAFE_SENTENCE_PATTERNS)]
+    return " ".join(keep).strip(), len([s for s in sents if s.strip()]) - len(keep)
+
+
 def ensure_disclaimer(text):
     return text if has_disclaimer(text) else text.rstrip() + "\n\n" + C.DISCLAIMER
 

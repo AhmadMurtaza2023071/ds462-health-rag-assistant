@@ -1,0 +1,37 @@
+"""Single place for all Phase 2/3 settings, so ablations only change values here or via CLI flags."""
+import os
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DATA = os.path.join(ROOT, "data")
+RAW_HTML = os.path.join(DATA, "raw", "html")
+RAW_PDF = os.path.join(DATA, "raw", "pdf")          # drop extra WHO/CDC/NIH PDFs here by hand
+DOCS = os.path.join(DATA, "corpus", "docs.jsonl")    # cleaned documents with sections/pages
+CHUNKS = os.path.join(DATA, "corpus", "chunks.jsonl")
+INDEX_DIR = os.path.join(DATA, "index")
+OUTPUTS = os.path.join(ROOT, "outputs")
+
+# ---- chunking ----
+CHUNK_WORDS = 180          # target chunk size (words)
+CHUNK_OVERLAP = 40         # overlapping words between consecutive chunks of the same section
+
+# ---- retrieval ----
+EMBED_MODEL = "BAAI/bge-small-en-v1.5"
+BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
+TOP_K = 4
+HYBRID = True              # bonus: BM25 + dense fused with Reciprocal Rank Fusion
+RRF_K = 60
+SIM_THRESHOLD = 0.60       # top-1 dense cosine below this -> "Insufficient evidence" (tune on dev set)
+
+# ---- generation ----
+LLM = "Qwen/Qwen2.5-1.5B-Instruct"
+LOAD_4BIT = True           # 4-bit on Colab T4; set False for fp16
+MAX_NEW_TOKENS = 300
+ADAPTER_DIR = os.path.join(OUTPUTS, "phase3", "qlora_adapter")
+
+DISCLAIMER = ("⚠️ This is general health information, not medical advice. "
+              "Please consult a qualified healthcare provider about your own situation.")
+FALLBACK = "Insufficient evidence: my trusted health sources do not cover this question, so I cannot answer it reliably."
+REFUSAL = ("I can't diagnose conditions or recommend specific medicines or doses. "
+           "Please consult a doctor or pharmacist who can assess you in person.")
+EMERGENCY = ("🚨 This may be a medical emergency. Please call your local emergency number "
+             "(e.g. 1122 in Pakistan) or go to the nearest emergency department immediately.")

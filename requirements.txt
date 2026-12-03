@@ -1,0 +1,28 @@
+# ---- Phase 1 (from-scratch transformers) ----
+torch>=2.1
+numpy>=1.24
+matplotlib>=3.7
+tqdm>=4.65
+datasets>=2.18          # only used to download the medical-abstracts dataset
+
+# ---- Phase 2 (RAG) ----
+pymupdf>=1.23           # PDF parsing (import fitz)
+beautifulsoup4>=4.12    # HTML health pages -> text
+requests>=2.31
+sentence-transformers>=2.6   # bge-small-en-v1.5 embeddings
+faiss-cpu>=1.7.4
+rank-bm25>=0.2.2        # bonus: hybrid BM25 + dense retrieval
+transformers>=4.44
+accelerate>=0.30
+
+# ---- Phase 3 (PEFT / QLoRA) - install on Colab/Kaggle GPU ----
+peft>=0.11
+trl>=0.9
+bitsandbytes>=0.43      # 4-bit QLoRA (needs a CUDA GPU)
+
+# ---- Evaluation ----
+rouge-score>=0.1.2
+bert-score>=0.3.13
+
+# ---- Bonus: UI ----
+gradio>=4.30

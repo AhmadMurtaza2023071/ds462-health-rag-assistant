@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# large / regenerable artefacts
+data/raw/
+data/index/
+data/ablation/
+outputs/phase3/checkpoints/
+*.pt
+*.safetensors
+!outputs/phase3/qlora_adapter/*.safetensors
+
+# course handout (not part of the code deliverable)
+DS-462_GenAI_Project_Handout.pdf

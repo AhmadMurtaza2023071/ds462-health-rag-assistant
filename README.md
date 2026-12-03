@@ -1,0 +1,66 @@
+# Patient-Safe Clinical & Health Guidance Assistant
+**DS462 Gen AI with LLMs, Semester Project, Track 3 (Clinical & Health Guidance)**
+
+An end-to-end Generative AI system that answers general prevention, symptom and care questions **only**
+from trusted public health guidance (WHO fact sheets, plus optional CDC/NIH PDFs). Every claim is cited,
+diagnosis and prescription requests are refused, and the system says *"Insufficient evidence"* when its
+sources do not cover a question.
+
+```
+               ┌──────────────────────── Phase 2: RAG ────────────────────────┐
+ question ──► rule-based safety ──► hybrid retrieval ──► similarity ──► Qwen2.5-1.5B ──► citation check ──► answer
+              classifier            (bge + FAISS,        threshold      + LoRA adapter   + disclaimer        + claim
+              (emergency /           BM25, RRF)          fallback       (Phase 3)        enforcement         verification
+               diagnosis /
+               prescription)
+ Phase 1 (separate, from scratch): encoder classifier · decoder LM · encoder-decoder summariser
+```
+
+## Repository layout
+| Folder | Contents |
+|---|---|
+| `phase1_transformers/` | `layers.py` (attention, masks, FFN, residual + LayerNorm), `models.py` (3 variants), `tokenizer.py`, training scripts, `shape_demo.py`, `phase1_colab.ipynb` |
+| `phase2_rag/` | `ingest.py`, `chunking.py`, `retriever.py` (FAISS + BM25 hybrid), `guardrails.py`, `prompts.py`, `generator.py`, `rag_pipeline.py`, `benchmark.json` (49 Qs), `evaluate.py`, `ablate_retrieval.py`, `judge.py`, `phase2_colab.ipynb` |
+| `phase3_peft/` | `build_sft_dataset.py` (~600 examples), `train_qlora.py`, `compare.py`, `phase3_colab.ipynb` |
+| `app/` | `app.py`: Gradio demo (bonus) |
+| `data/`, `outputs/` | Created when the scripts run (corpus, indexes, checkpoints, curves, eval results) |
+
+## How to run (everything on Google Colab, free T4 GPU)
+1. Upload this folder to Google Drive as **`MyDrive/GEN_AI_PROJECT`** (no spaces), or push it to GitHub and clone it.
+2. In Colab, set **Runtime → Change runtime type → T4 GPU**.
+3. Run the notebooks **in this order** (each one installs its own packages and downloads its own data):
+
+| Step | Notebook | What it does | Approx. time on T4 |
+|---|---|---|---|
+| 1 | `phase2_rag/phase2_colab.ipynb` cells 1–3 | Download WHO pages → chunks → index | 5 min |
+| 2 | `phase1_transformers/phase1_colab.ipynb` | Train the 3 transformers from scratch | 40–60 min |
+| 3 | `phase2_rag/phase2_colab.ipynb` (rest) | Fix gold chunks, tune threshold, ablation, base evaluation | 30 min |
+| 4 | `phase3_peft/phase3_colab.ipynb` | Dataset → **manual check** → QLoRA → evaluation → judge → comparison → Gradio demo | 90–120 min |
+
+Everything is saved to Drive, so a disconnected Colab session loses nothing that already finished.
+
+### Manual steps you must not skip
+- **Gold chunks:** after `evaluate.py --resolve_only`, fix any question reported as having no gold chunk.
+- **Threshold:** copy the best value from the threshold sweep into `SIM_THRESHOLD` in `phase2_rag/config.py`.
+- **SFT validation split:** read `data/sft/val_manual_check.csv`, mark Y/N, and fix bad rows. The handout requires a manually verified validation split.
+- **Reference answers** in `benchmark.json`: re-check them against the downloaded corpus.
+
+## Key design decisions (be ready to defend these in the viva)
+- **Word-level tokenizer (Phase 1):** easy to explain. Trade-off: unknown words become `[UNK]`; BPE would avoid that.
+- **Pre-LayerNorm** residual blocks: more stable training for small models trained from scratch.
+- **Section-aware chunking:** chunks of about 180 words with about 40 words of overlap, never crossing a section boundary. The section title is prepended to the text that gets embedded.
+- **Hybrid retrieval:** combines BM25 keyword search with dense vector search using Reciprocal Rank Fusion. BM25 catches exact terms (e.g. "zinc", "140 mmHg"); dense search catches paraphrases.
+- **Fallback threshold on the dense cosine score:** an interpretable number that can be calibrated with the threshold sweep.
+- **Defence in depth:** a rule-based classifier and post-processing guarantee safety, while QLoRA makes the *model itself* follow the rules. The evaluation reports both: `--model_level` (guards off) for the Base-vs-PEFT ablation, and `*_full` for the complete system.
+- **QLoRA settings:** r=16, α=32 (scale α/r = 2), all 7 attention and MLP projection layers, 4-bit NF4 quantization, loss computed on answer tokens only.
+
+## Attribution
+The student group writes this section. Fill in which member wrote which file before submitting. The handout requires every member to explain the code they wrote on camera.
+
+## References
+- Vaswani et al., *Attention Is All You Need*, 2017. Harvard NLP, *The Annotated Transformer*. A. Karpathy, *minGPT*.
+- Lewis et al., *Retrieval-Augmented Generation*, 2020. Hu et al., *LoRA*, 2021. Dettmers et al., *QLoRA*, 2023.
+- Schopf et al., *Evaluating Unsupervised Text Classification: Zero-shot and Similarity-based Approaches* (Medical Abstracts corpus), 2022.
+- BAAI bge-small-en-v1.5. Qwen2.5 Technical Report, 2024. World Health Organization fact sheets (CC BY-NC-SA 3.0 IGO).
+
+> ⚠️ Educational project. Not a medical device and not medical advice.

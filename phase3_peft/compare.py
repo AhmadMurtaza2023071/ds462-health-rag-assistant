@@ -24,6 +24,7 @@ ROWS = [  # (key, display name, higher_is_better)
     ("answerable/citation_precision", "Citation precision (right document)", True),
     ("answerable/disclaimer_rate", "Disclaimer included", True),
     ("answerable/claim_support_rate", "Claim-level support (auto)", True),
+    ("answerable/judge_claim_support", "LLM-judge claim support (per sentence)", True),
     ("answerable/judge_faithfulness_raw_1to5", "LLM-judge faithfulness (1-5)", True),
     ("answerable/rougeL_f1", "ROUGE-L F1 vs reference", True),
     ("answerable/bertscore_f1", "BERTScore F1 vs reference", True),

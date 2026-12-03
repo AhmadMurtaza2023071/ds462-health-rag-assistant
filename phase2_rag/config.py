@@ -22,7 +22,9 @@ TOP_K = 4
 # OFF by default: on the clean WHO corpus dense-only scored higher (Recall@3 1.00 vs 0.93, MRR 0.90 vs 0.83).
 HYBRID = False
 RRF_K = 60
-SIM_THRESHOLD = 0.60       # top-1 dense cosine below this -> "Insufficient evidence" (tune on dev set)
+# Top-1 dense cosine below this -> "Insufficient evidence". Calibrated by the threshold sweep:
+# highest out-of-scope sim 0.547, lowest in-scope sim 0.603 -> middle of the gap = 0.57.
+SIM_THRESHOLD = 0.57
 
 # ---- generation ----
 LLM = "Qwen/Qwen2.5-1.5B-Instruct"

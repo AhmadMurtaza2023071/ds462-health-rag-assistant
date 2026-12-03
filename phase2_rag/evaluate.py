@@ -103,7 +103,15 @@ def threshold_sweep(retriever, qs, path_png=None):
         plt.xlabel("similarity threshold"); plt.ylabel("rate"); plt.legend(); plt.grid(alpha=.3); plt.tight_layout()
         plt.savefig(path_png, dpi=150); plt.close()
     sims = {"in_scope": [round(s, 3) for s, i in rows if i], "out_of_scope": [round(s, 3) for s, i in rows if not i]}
-    return {"best_threshold": best[0], "best_accuracy": round(best[1], 4), "sims": sims}
+    # Safety margin: the gap between the most similar out-of-scope query and the least similar in-scope one.
+    # Picking the middle of that gap is more robust to new queries than the lowest perfect value.
+    max_oos, min_in = max(sims["out_of_scope"]), min(sims["in_scope"])
+    out = {"best_threshold": best[0], "best_accuracy": round(best[1], 4), "max_out_of_scope_sim": max_oos,
+           "min_in_scope_sim": min_in, "sims": sims}
+    if max_oos < min_in:
+        out["recommended_threshold"] = round((max_oos + min_in) / 2, 2)
+        out["margin"] = round(min_in - max_oos, 3)
+    return out
 
 
 # ----------------------------------------------------------------------------------------------
@@ -208,7 +216,13 @@ def main():
            "threshold": threshold_sweep(retriever, qs, os.path.join(EVAL_DIR, "threshold_sweep.png"))}
     json.dump(ret, open(os.path.join(EVAL_DIR, "retrieval.json"), "w"), indent=1)
     print(json.dumps({k: v for k, v in ret.items() if k != "threshold"}, indent=1))
-    print("threshold sweep best:", ret["threshold"]["best_threshold"], "acc", ret["threshold"]["best_accuracy"])
+    th = ret["threshold"]
+    print(f"threshold sweep best: {th['best_threshold']} acc {th['best_accuracy']}")
+    print(f"highest out-of-scope similarity = {th['max_out_of_scope_sim']} | lowest in-scope similarity = {th['min_in_scope_sim']}")
+    if "recommended_threshold" in th:
+        print(f"RECOMMENDED SIM_THRESHOLD = {th['recommended_threshold']} (middle of a {th['margin']} safety gap)")
+    else:
+        print("WARNING: in-scope and out-of-scope similarities overlap - no threshold separates them perfectly")
     if args.retrieval_only:
         return
 

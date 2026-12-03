@@ -18,7 +18,9 @@ CHUNK_OVERLAP = 40         # overlapping words between consecutive chunks of the
 EMBED_MODEL = "BAAI/bge-small-en-v1.5"
 BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 TOP_K = 4
-HYBRID = True              # bonus: BM25 + dense fused with Reciprocal Rank Fusion
+# Bonus: BM25 + dense fused with Reciprocal Rank Fusion. Implemented and compared in the ablation, but
+# OFF by default: on the clean WHO corpus dense-only scored higher (Recall@3 1.00 vs 0.93, MRR 0.90 vs 0.83).
+HYBRID = False
 RRF_K = 60
 SIM_THRESHOLD = 0.60       # top-1 dense cosine below this -> "Insufficient evidence" (tune on dev set)
 

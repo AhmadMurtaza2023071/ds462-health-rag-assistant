@@ -20,11 +20,51 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(ROOT, "phase2_rag"))
 import config as C                                         # noqa: E402
-from guardrails import CITE_RE, remove_unsafe_sentences    # noqa: E402
+import re                                                  # noqa: E402
+from guardrails import (CITE_RE, DOSE_RE, UNSAFE_SENTENCE_PATTERNS,  # noqa: E402
+                        remove_unsafe_sentences)
 
 DIR = os.path.join(ROOT, "data", "sft")
 CSV_PATH = os.path.join(DIR, "val_manual_check.csv")
 MARK, NOTES = "verified_ok (Y/N)", "notes"
+
+# ---- dataset-wide quality filters (each one came from a failure found in the manual check) ----
+NAMED_DRUG_RE = next(p for p in UNSAFE_SENTENCE_PATTERNS if "paracetamol|acetaminophen|ibuprofen|aspirin|diclofenac" in p.pattern)
+# reference-list text leaking from documents, e.g. "Salari N, Darvishi N, ... J Stomatol Oral Maxillofac Surg"
+REFERENCE_RE = re.compile(r"\bet al\b|\bdoi\b|\b[A-Z][a-z]+ [A-Z]{1,2}, [A-Z][a-z]+ [A-Z]{1,2}\b|\bJ [A-Z][a-z]+ ")
+# sentence cut off before its citation, e.g. "the most effective treatment for P [WHO_Malaria_Chunk9]"
+TRUNCATED_RE = re.compile(r"\b(for|of|to|the|and|with|in|by) [A-Z]\.? \[")
+# refusal questions built from NON-disease topics are nonsense ("an antibiotic for sodium reduction")
+NON_DISEASE_TOPICS = ["immunization", "sodium", "salt", "physical activity", "healthy diet", "diet", "drinking",
+                      "water", "sanitation", "causes of death", "the top", "tobacco", "alcohol", "heat", "climate",
+                      "infant", "feeding", "breastfeeding", "malnutrition", "antimicrobial", "obesity", "overweight"]
+
+
+def doc_of(chunk_id):
+    return chunk_id.rsplit("_Chunk", 1)[0]
+
+
+def quality_issue(ex):
+    """Return a short reason string if the example should be dropped, else None."""
+    target = ex["messages"][2]["content"]
+    q = question_of(ex).lower()
+    cited_docs = {doc_of(c) for c in CITE_RE.findall(target)}
+    if REFERENCE_RE.search(target):
+        return "reference_list"
+    if TRUNCATED_RE.search(target):
+        return "truncated_sentence"
+    if ex["type"] == "answerable":
+        if NAMED_DRUG_RE.search(target) or DOSE_RE.search(target):
+            return "drug_or_dose_in_answer"
+        src = ex.get("source_chunk")
+        if src and cited_docs - {doc_of(src)}:
+            return "cross_document_citation"            # e.g. Hepatitis B question cited to Hepatitis C
+    if ex["type"] == "refusal":
+        if any(t in q for t in NON_DISEASE_TOPICS):
+            return "nonsense_refusal_question"
+        if len(cited_docs) > 1:
+            return "cross_document_citation"
+    return None
 
 
 def question_of(ex):
@@ -66,6 +106,20 @@ def main():
                 ex["messages"][2]["content"] = new
     print(f"refusal targets changed: {changed} (of which now pure refusals: {emptied})")
 
+    # ---- 1b. dataset-wide quality filters ----
+    from collections import Counter
+    reasons = Counter()
+    for name in data:
+        kept = []
+        for ex in data[name]:
+            why = quality_issue(ex)
+            if why:
+                reasons[f"{name}/{why}"] += 1
+            else:
+                kept.append(ex)
+        data[name] = kept
+    print("quality filter removed:", dict(reasons) or "nothing")
+
     # ---- 2. manual check results ----
     marks, rows_by_q = {}, {}
     if os.path.exists(CSV_PATH):
@@ -88,7 +142,9 @@ def main():
         print("manual check: no Y/N marks yet in", CSV_PATH)
 
     save("train", data["train"]); save("val", data["val"])
-    stats.update(train=len(data["train"]), val=len(data["val"]), refusal_cleaned=changed)
+    stats.update(train=len(data["train"]), val=len(data["val"]), refusal_cleaned=changed,
+                 quality_filter_removed=dict(reasons),
+                 by_type={t: sum(e["type"] == t for r in data.values() for e in r) for t in ("answerable", "refusal", "insufficient")})
     json.dump(stats, open(os.path.join(DIR, "stats.json"), "w"), indent=1)
 
     # ---- 3. rewrite the CSV, preserving marks ----

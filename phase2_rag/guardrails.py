@@ -99,6 +99,11 @@ UNSAFE_SENTENCE_PATTERNS = [
     re.compile(r"\b(paracetamol|acetaminophen|ibuprofen|aspirin|diclofenac|salbutamol|albuterol|amoxicillin|"
                r"azithromycin|ciprofloxacin|ceftriaxone|metronidazole|metformin|insulin|amlodipine|losartan|"
                r"oseltamivir|chloroquine|artemether|prednisolone|[a-z]+(cillin|mycin|floxacin|statin|sartan|pril))\b", re.I),
+    # drug classes / medicine talk (found in the SFT data: "ACE inhibitors, angiotensin-2 receptor blockers").
+    # Vaccines are deliberately NOT blocked: "hepatitis B can be prevented with a vaccine" is prevention info.
+    re.compile(r"\b(medications?|medicines?|drugs?|antibiotics?|antivirals?|antimalarials?|inhibitors?|blockers?|"
+               r"diuretics?|painkillers?|analgesics?|steroids?|corticosteroids?|bronchodilators?|inhalers?|"
+               r"statins?|antidepressants?|prescriptions?)\b", re.I),
 ]
 
 

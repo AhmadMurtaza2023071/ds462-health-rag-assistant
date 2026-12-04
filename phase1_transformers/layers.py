@@ -46,11 +46,20 @@ def make_causal_mask(T: int, device=None) -> torch.Tensor:
 # Embeddings + positional encoding
 # --------------------------------------------------------------------------------------
 class TokenEmbedding(nn.Module):
-    """Lookup table: token id -> D-dim vector, scaled by sqrt(D) (as in the original paper)."""
+    """Lookup table: token id -> D-dim vector, scaled by sqrt(D) (as in the original paper).
+
+    Initialisation matters: PyTorch's default N(0, 1) makes emb * sqrt(D) ~14x larger than the positional
+    encoding (which lies in [-1, 1]), drowning word-order information. With weight tying it also makes the
+    initial logits huge (first-step loss ~180 instead of ln(V) ~ 9.4). So we use N(0, 1/D):
+    emb * sqrt(D) then has unit variance, the same scale as the positional encoding, and tied logits start small.
+    """
 
     def __init__(self, vocab_size: int, d_model: int, pad_id: int):
         super().__init__()
         self.emb = nn.Embedding(vocab_size, d_model, padding_idx=pad_id)
+        nn.init.normal_(self.emb.weight, mean=0.0, std=d_model ** -0.5)
+        with torch.no_grad():
+            self.emb.weight[pad_id].zero_()        # [PAD] stays a zero vector
         self.scale = math.sqrt(d_model)
 
     def forward(self, ids):            # ids: (B, T)

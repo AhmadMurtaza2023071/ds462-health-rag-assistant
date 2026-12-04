@@ -140,12 +140,31 @@ class Seq2SeqTransformer(nn.Module):
         return self.decode(tgt_in, memory, src_mask)
 
     @torch.no_grad()
-    def greedy_decode(self, src, bos_id, eos_id, max_new_tokens=80):
+    def greedy_decode(self, src, bos_id, eos_id, max_new_tokens=80, no_repeat_ngram=0, repetition_penalty=1.0,
+                      keep_ids=()):
+        """Greedy decoding, optionally with two standard anti-repetition constraints (decoding only, no retraining):
+        - no_repeat_ngram=n : never produce an n-gram that already appears in the output ("acute acute acute")
+        - repetition_penalty=p > 1 : shrink the logits of tokens already generated (CTRL, Keskar et al. 2019)
+        keep_ids: tokens exempt from the penalty (e.g. the bullet symbol and '.', which SHOULD repeat).
+        """
         self.eval()
         memory, src_mask = self.encode(src)
         out = torch.full((src.size(0), 1), bos_id, dtype=torch.long, device=src.device)
         for _ in range(max_new_tokens):
-            logits = self.decode(out, memory, src_mask)[:, -1, :]
+            logits = self.decode(out, memory, src_mask)[:, -1, :].clone()
+            for b in range(out.size(0)):
+                seq = out[b].tolist()
+                if repetition_penalty != 1.0:
+                    prev = torch.tensor([t for t in set(seq) if t not in keep_ids], dtype=torch.long, device=src.device)
+                    if len(prev):
+                        v = logits[b, prev]
+                        logits[b, prev] = torch.where(v > 0, v / repetition_penalty, v * repetition_penalty)
+                n = no_repeat_ngram
+                if n and len(seq) >= n:
+                    prefix = tuple(seq[-(n - 1):])
+                    banned = [seq[i + n - 1] for i in range(len(seq) - n + 1) if tuple(seq[i:i + n - 1]) == prefix]
+                    if banned:
+                        logits[b, banned] = float("-inf")
             nxt = logits.argmax(-1, keepdim=True)
             out = torch.cat([out, nxt], dim=1)
             if (nxt == eos_id).all():

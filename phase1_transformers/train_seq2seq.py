@@ -51,6 +51,7 @@ def main():
     ap.add_argument("--layers", type=int, default=3)
     ap.add_argument("--heads", type=int, default=4)
     ap.add_argument("--lr", type=float, default=5e-4)
+    ap.add_argument("--eval_only", action="store_true", help="skip training, load best.pt and re-evaluate")
     args = ap.parse_args()
     set_seed(42)
     dev = get_device()
@@ -79,22 +80,41 @@ def main():
     model = Seq2SeqTransformer(len(tok), tok.pad_id, d_model=args.d_model, n_layers=args.layers,
                                n_heads=args.heads, d_ff=4 * args.d_model, max_len=args.max_len).to(dev)
     print("trainable params:", count_params(model))
-    fit(model, train, val, collate, loss_fn, OUT, epochs=args.epochs, batch_size=args.batch_size, lr=args.lr)
+    if args.eval_only:   # reuse the trained checkpoint, only re-run decoding + evaluation
+        model.load_state_dict(torch.load(os.path.join(OUT, "best.pt"), map_location=dev))
+    else:
+        fit(model, train, val, collate, loss_fn, OUT, epochs=args.epochs, batch_size=args.batch_size, lr=args.lr)
 
-    def summarize(text):
+    keep = {tok.stoi[t] for t in ("•", ".", ",") if t in tok.stoi}
+
+    def summarize(text, constrained=True):
         src = torch.tensor([tok.encode(text, max_len=args.max_len, add_eos=True)], device=dev)
-        out = model.greedy_decode(src, tok.bos_id, tok.eos_id, max_new_tokens=90)[0].tolist()
+        kw = dict(no_repeat_ngram=3, repetition_penalty=1.3, keep_ids=keep) if constrained else {}
+        out = model.greedy_decode(src, tok.bos_id, tok.eos_id, max_new_tokens=90, **kw)[0].tolist()
         return tok.decode(out)
 
-    # ---- test ROUGE-L + sanity checks ----
-    scores = [rouge_l(summarize(p["src"]), tok.decode(tok.encode(p["tgt"]))) for p in test]
-    rl = sum(scores) / max(1, len(scores))
-    json.dump({"test_rougeL_f1": rl, "n_test": len(test)}, open(os.path.join(OUT, "test_metrics.json"), "w"), indent=1)
-    print(f"TEST ROUGE-L F1 = {rl:.3f}")
+    def lead_baseline(text, n_words=45):
+        """Reference point: just copy the first ~45 words of the paragraph (a classic summarisation baseline)."""
+        return " ".join(tok.decode(tok.encode(text)).split()[:n_words])
+
+    # ---- test ROUGE-L: decoding ablation + lead baseline ----
+    refs = [tok.decode(tok.encode(p["tgt"])) for p in test]
+    mean = lambda xs: round(sum(xs) / max(1, len(xs)), 4)          # noqa: E731
+    res = {
+        "greedy": mean([rouge_l(summarize(p["src"], False), r) for p, r in zip(test, refs)]),
+        "greedy_no_repeat_3gram_penalty_1.3": mean([rouge_l(summarize(p["src"], True), r) for p, r in zip(test, refs)]),
+        "lead_45_words_baseline": mean([rouge_l(lead_baseline(p["src"]), r) for p, r in zip(test, refs)]),
+    }
+    json.dump({"test_rougeL_f1": res["greedy_no_repeat_3gram_penalty_1.3"], "decoding_ablation": res,
+               "n_test": len(test)}, open(os.path.join(OUT, "test_metrics.json"), "w"), indent=1)
+    for k, v in res.items():
+        print(f"TEST ROUGE-L F1  {k:<38} {v:.3f}")
 
     lines = []
     for p in test[:5]:
-        lines.append(f"INPUT : {p['src'][:400]}\nTARGET: {p['tgt']}\nOUTPUT: {summarize(p['src']).replace(' •', chr(10) + '        •')}\n")
+        lines.append(f"INPUT : {p['src'][:400]}\nTARGET: {p['tgt']}\n"
+                     f"GREEDY: {summarize(p['src'], False)[:300]}\n"
+                     f"OUTPUT: {summarize(p['src']).replace(' •', chr(10) + '        •')}\n")
     open(os.path.join(OUT, "sanity_checks.txt"), "w", encoding="utf-8").write("\n".join(lines))
     print("\n".join(lines))
 

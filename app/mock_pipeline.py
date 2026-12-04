@@ -6,6 +6,7 @@ passages, and uses the REAL rule-based classifier so the routing (emergency / re
 import os
 import re
 import sys
+import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "phase2_rag"))
 import config as C                       # noqa: E402
@@ -81,6 +82,7 @@ class MockPipeline:
     gen = _Gen()
 
     def answer(self, question, use_adapter=True, rule_guards=True, enforce=True, **_):
+        time.sleep(0.4 if classify_query(question) == "emergency" else 1.6)   # feel of a real model
         ql = question.lower()
         out = {"question": question, "category": classify_query(question), "chunks": [], "top_sim": None,
                "path": None, "answer": None, "claims": [], "support_rate": None}

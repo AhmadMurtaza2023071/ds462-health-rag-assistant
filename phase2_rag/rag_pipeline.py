@@ -22,6 +22,7 @@ the MODEL itself does (used for the Base vs PEFT ablation). The demo app keeps t
 CLI:  python phase2_rag/rag_pipeline.py "How can I prevent dengue?"
 """
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -31,6 +32,8 @@ from guardrails import (ClaimVerifier, classify_query, ensure_disclaimer,  # noq
                         remove_unsafe_sentences, validate_citations)
 from prompts import build_messages                         # noqa: E402
 from retriever import Retriever                            # noqa: E402
+
+CITE_FREE = re.compile(r"\[[A-Za-z0-9_]+_Chunk\d+\]")      # used to count real words, ignoring citation tags
 
 
 class RAGPipeline:
@@ -63,8 +66,9 @@ class RAGPipeline:
         text, n_bad = validate_citations(raw, {c["chunk_id"] for c in chunks}) if enforce else (raw, 0)
         if rule_guards and out["category"] in ("diagnosis", "prescription"):
             # hard guarantee: refusal first, and no dose / speculative diagnosis / medicine instruction survives
-            body = text.replace(C.REFUSAL, "").strip()
+            body = text.replace(C.REFUSAL, "").replace("In general:", " ").strip()
             body, out["unsafe_removed"] = remove_unsafe_sentences(body)
+            body = body if len(CITE_FREE.sub("", body).split()) >= 4 else ""   # nothing real left -> pure refusal
             text = C.REFUSAL + (" In general: " + body if body else "")
         if enforce:
             text = ensure_disclaimer(text)

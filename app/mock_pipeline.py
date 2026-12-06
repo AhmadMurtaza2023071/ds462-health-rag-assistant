@@ -81,8 +81,9 @@ class MockPipeline:
     threshold = C.SIM_THRESHOLD
     gen = _Gen()
 
-    def answer(self, question, use_adapter=True, rule_guards=True, enforce=True, **_):
-        time.sleep(0.4 if classify_query(question) == "emergency" else 1.6)   # feel of a real model
+    def answer(self, question, use_adapter=True, rule_guards=True, enforce=True, delay=True, **_):
+        if delay:
+            time.sleep(0.4 if classify_query(question) == "emergency" else 1.6)   # feel of a real model
         ql = question.lower()
         out = {"question": question, "category": classify_query(question), "chunks": [], "top_sim": None,
                "path": None, "answer": None, "claims": [], "support_rate": None}
@@ -101,6 +102,7 @@ class MockPipeline:
         text = ANSWERS[topic]
         if not use_adapter:   # the base model ignored the citation format in the real evaluation
             text = re.sub(r"\s?\[[A-Za-z0-9_]+_Chunk\d+\]", "", text)
+        out["raw"] = text + "\n\n" + C.DISCLAIMER
         if rule_guards and out["category"] in ("diagnosis", "prescription"):
             general = ("Dengue usually begins 4-10 days after infection with high fever, severe headache and muscle "
                        "and joint pains [WHO_Dengue_Chunk4].") if topic == "dengue" else ""
@@ -120,3 +122,27 @@ class MockPipeline:
         out["support_rate"] = sum(c["supported"] for c in claims) / len(claims) if claims else None
         return out
 
+
+    def answer_stream(self, question, **kw):
+        """Same event protocol as RAGPipeline.answer_stream(), with realistic timing (~35 tokens/s)."""
+        r = self.answer(question, delay=False, **kw)
+        yield "stage", {"stage": "classify", "category": r["category"]}
+        if r["path"] == "emergency":
+            time.sleep(0.2)
+            yield "done", r
+            return
+        time.sleep(0.3)
+        yield "stage", {"stage": "retrieve", "ms": 41, "chunks": r["chunks"], "top_sim": r["top_sim"] or 0.412}
+        if r["path"] == "fallback":
+            time.sleep(0.25)
+            yield "done", r
+            return
+        time.sleep(0.45)                                   # prompt prefill
+        acc = ""
+        for piece in re.findall(r"\S+\s*", r["raw"]):
+            acc += piece
+            time.sleep(0.03)
+            yield "token", acc
+        time.sleep(0.1)
+        yield "stage", {"stage": "verify", "ms": 87}
+        yield "done", r

@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(__file__))
 from app import C, page_head          # noqa: E402
-from payload import answer_payload    # noqa: E402
+from payload import stream_events, to_json   # noqa: E402
 
 
 def main():
@@ -22,7 +22,9 @@ def main():
     a = ap.parse_args()
     if a.real:
         from rag_pipeline import RAGPipeline
-        pipe = RAGPipeline(adapter_dir=C.ADAPTER_DIR if os.path.isdir(C.ADAPTER_DIR) else None)
+        from generator import Generator
+        pipe = RAGPipeline(generator=Generator(adapter_dir=C.ADAPTER_DIR if os.path.isdir(C.ADAPTER_DIR) else None,
+                                               load_4bit=False))
     else:
         from mock_pipeline import MockPipeline
         pipe = MockPipeline()
@@ -46,8 +48,14 @@ def main():
             if self.path != "/api/ask":
                 return self._send(404, "not found", "text/plain")
             req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
-            body = answer_payload(pipe, req.get("question", ""), req.get("model", ""), req.get("guards", True), label)
-            self._send(200, body, "application/json")
+            # newline-delimited JSON, flushed event by event (same events as the Gradio stream)
+            self.send_response(200); self.send_header("Content-Type", "application/x-ndjson")
+            self.send_header("Cache-Control", "no-cache"); self.end_headers()
+            try:
+                for ev in stream_events(pipe, req.get("question", ""), req.get("model", ""), req.get("guards", True), label):
+                    self.wfile.write((to_json(ev) + "\n").encode("utf-8")); self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError):
+                pass
 
         def log_message(self, *_):
             pass

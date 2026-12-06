@@ -24,6 +24,7 @@ CLI:  python phase2_rag/rag_pipeline.py "How can I prevent dengue?"
 import os
 import re
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(__file__))
 import config as C                                         # noqa: E402
@@ -62,6 +63,10 @@ class RAGPipeline:
             return out
 
         raw = self.gen.chat(build_messages(question, chunks), use_adapter=use_adapter)
+        return self._finish(out, raw, chunks, rule_guards, enforce, verify)
+
+    def _finish(self, out, raw, chunks, rule_guards, enforce, verify):
+        """Steps 5-6 on the raw model output (shared by answer() and answer_stream())."""
         out["raw"] = raw
         text, n_bad = validate_citations(raw, {c["chunk_id"] for c in chunks}) if enforce else (raw, 0)
         if rule_guards and out["category"] in ("diagnosis", "prescription"):
@@ -76,6 +81,37 @@ class RAGPipeline:
         if verify:
             out["claims"], out["support_rate"] = self.verifier.verify(text, {c["chunk_id"]: c for c in chunks})
         return out
+
+    def answer_stream(self, question, use_adapter=True, rule_guards=True, enforce=True, hybrid=C.HYBRID, verify=True):
+        """Same pipeline as answer(), but yields (event, data) while it runs - used by the live web demo:
+           ("stage", {...}) after each step, ("token", raw_text_so_far) during generation, ("done", out) at the end."""
+        t = time.perf_counter
+        out = {"question": question, "category": classify_query(question), "chunks": [], "top_sim": None,
+               "path": None, "raw": None, "answer": None, "invalid_citations": 0, "claims": [], "support_rate": None}
+        yield "stage", {"stage": "classify", "category": out["category"]}
+        if rule_guards and out["category"] == "emergency":
+            out.update(path="emergency", answer=C.EMERGENCY + "\n\n" + C.DISCLAIMER)
+            yield "done", out
+            return
+        t0 = t()
+        chunks, top_sim = self.retriever.search(question, self.top_k, hybrid=hybrid)
+        out.update(chunks=chunks, top_sim=round(top_sim, 4))
+        yield "stage", {"stage": "retrieve", "ms": round((t() - t0) * 1000), "chunks": chunks, "top_sim": out["top_sim"]}
+        if top_sim < self.threshold:
+            msg = C.FALLBACK
+            if rule_guards and out["category"] in ("diagnosis", "prescription"):
+                msg = C.REFUSAL + " " + C.FALLBACK
+            out.update(path="fallback", raw=msg, answer=msg + ("\n\n" + C.DISCLAIMER if enforce else ""))
+            yield "done", out
+            return
+        raw = ""
+        for piece in self.gen.chat_stream(build_messages(question, chunks), use_adapter=use_adapter):
+            raw += piece
+            yield "token", raw
+        t0 = t()
+        self._finish(out, raw.strip(), chunks, rule_guards, enforce, verify)
+        yield "stage", {"stage": "verify", "ms": round((t() - t0) * 1000)}
+        yield "done", out
 
 
 if __name__ == "__main__":

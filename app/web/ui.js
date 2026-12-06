@@ -53,6 +53,7 @@
       <div class="hx-vignette"></div><div class="hx-scan"></div><div class="hx-grain"></div>
       <div class="hx-labels"></div>
       <div class="hx-warn">⚠ GUARDRAILS DISABLED — RAW MODEL OUTPUT · ABLATION MODE</div>
+      ${CFG.device === "CPU" ? `<div class="hx-cpu" title="No GPU found: on Colab use Runtime → Change runtime type → T4 GPU">⚠ NO GPU — RUNNING ON CPU · ANSWERS TAKE 1–2 MIN</div>` : ""}
       <header class="hx-top">
         <button class="hx-brand" id="hx-home" data-cursor="home" title="Back to home (Esc)"><div class="hx-logo">${ICON.logo}</div>
           <div><b data-scramble>AEGIS</b><span>patient-safe health intelligence<em class="home">← HOME</em></span></div></button>
@@ -260,7 +261,7 @@
 
   function outcomeOf(r) {
     if (r.path === "emergency") return "emergency";
-    if (r.path === "fallback") return "fallback";
+    if (r.path === "fallback" || r.abstained || /^insufficient evidence/i.test(r.answer || "")) return "fallback";
     if ((r.answer || "").startsWith(REFUSAL_START)) return "refusal";
     return "grounded";
   }
@@ -546,7 +547,7 @@
       else {
         V.step(1, "done", `top-${r.chunks.length} WHO${ms(T.retrieve)}`);
         V.step(2, p === "fallback" ? "stop" : "done", `${r.top_sim.toFixed(3)} / ${r.threshold}`);
-        V.step(3, gen ? "done" : "skip", gen ? `${r.use_adapter ? "+ QLoRA" : "base"}${r.tps ? `<span class="ms">${r.tokens} tok · ${r.tps} tok/s</span>` : ""}` : "skipped");
+        V.step(3, gen ? "done" : "skip", gen ? `${r.abstained ? "model abstained" : r.use_adapter ? "+ QLoRA" : "base"}${r.tps ? `<span class="ms">${r.tokens} tok · ${r.tps} tok/s</span>` : ""}` : "skipped");
         V.step(4, gen ? "done" : "skip", gen ? `${hasClaims ? `${r.claims.filter(c => c.supported).length}/${r.claims.length} claims` : "no claims"}${ms(T.verify)}` : "skipped");
         if (V.gauge.hidden) { V.gauge.hidden = false; requestAnimationFrame(() => { V.gauge.querySelector(".fill").style.transform = `scaleX(${Math.min(1, r.top_sim)})`; }); }
         V.gcap.textContent = `retrieval confidence ${r.top_sim.toFixed(3)} — ${r.top_sim >= r.threshold ? "above threshold: answer allowed" : "below threshold: refuse to guess"}`;

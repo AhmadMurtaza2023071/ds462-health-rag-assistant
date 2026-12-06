@@ -33,6 +33,9 @@ def _count(pipe, text):
 
 
 def _final(r, pipe, use_adapter, guards, model_label, t0, timings, ntok, tps):
+    abstained = r["path"] == "generated" and (r["answer"] or "").lower().startswith("insufficient evidence")
+    if abstained:                     # the model itself said the passages do not answer it: nothing to verify
+        r = dict(r, claims=[], support_rate=None)
     return {
         "type": "done",
         "question": r["question"], "category": r["category"], "path": r["path"],
@@ -45,6 +48,7 @@ def _final(r, pipe, use_adapter, guards, model_label, t0, timings, ntok, tps):
         "use_adapter": use_adapter, "guards": guards,
         "model_label": f"{model_label} + QLoRA" if use_adapter else f"{model_label} (base)",
         "latency": round(time.time() - t0, 2), "timings": timings, "tokens": ntok, "tps": tps,
+        "abstained": abstained, "device": getattr(pipe.gen, "device_name", "GPU"),
     }
 
 

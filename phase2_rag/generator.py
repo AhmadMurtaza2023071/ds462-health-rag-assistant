@@ -36,10 +36,18 @@ class Generator:
                 bnb_4bit_compute_dtype=torch.float16, bnb_4bit_use_double_quant=True)
             kwargs["device_map"] = "auto"
         elif cuda:
-            kwargs.update(torch_dtype=torch.float16, device_map="auto")
+            # whole model on GPU 0. (device_map="auto" can silently offload layers to the CPU when GPU memory is
+            # short, which makes generation ~20x slower without any error.)
+            kwargs.update(torch_dtype=torch.float16, device_map={"": 0})
         else:
             kwargs.update(torch_dtype=torch.float32)        # CPU fallback (slow but works)
+            print("\n" + "!" * 78 + "\n  WARNING: NO GPU FOUND - the model runs on the CPU and answers will take 1-2 minutes.\n"
+                  "  On Colab: Runtime -> Change runtime type -> T4 GPU, then run the cells again.\n" + "!" * 78 + "\n",
+                  flush=True)
         self.model = AutoModelForCausalLM.from_pretrained(model_name, **kwargs)
+        where = torch.cuda.get_device_name(0) if cuda else "CPU"
+        self.device_name = where
+        print(f"generator: {model_name} on {where} ({'4-bit' if self.quantized else 'fp16' if cuda else 'fp32'})", flush=True)
         self.has_adapter, self._merged = False, False
         if adapter_dir and os.path.isdir(adapter_dir):
             from peft import PeftModel

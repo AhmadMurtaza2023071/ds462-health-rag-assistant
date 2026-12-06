@@ -43,6 +43,15 @@ DOCS = {
         ("WHO_Tuberculosis_Chunk6", "Tuberculosis", "Treatment", 0.612,
          "TB is curable and preventable. It is treated with a standard course of medicines taken under supervision."),
     ],
+    "calories": [
+        ("WHO_Healthy_diet_Chunk1", "Healthy diet", "Fats", 0.789,
+         "Energy intake (calories) should be in balance with energy expenditure. Total fat should not exceed 30% of "
+         "total energy intake to avoid unhealthy weight gain."),
+        ("WHO_Healthy_diet_Chunk2", "Healthy diet", "Carbohydrates", 0.761,
+         "Limiting intake of free sugars to less than 10% of total energy intake is part of a healthy diet."),
+        ("WHO_Healthy_diet_Chunk3", "Healthy diet", "Protein", 0.757, "A healthy diet includes legumes, nuts and whole grains."),
+        ("WHO_Healthy_diet_Chunk4", "Healthy diet", "Sugars", 0.730, "Free sugars include sugars added to foods or drinks."),
+    ],
     "salt": [
         ("WHO_Sodium_Chunk2", "Sodium reduction", "Recommendations", 0.836,
          "For adults, WHO recommends that people consume less than 5 g of salt per day (just under a teaspoon), which "
@@ -58,6 +67,7 @@ DOCS = {
     ],
 }
 ANSWERS = {
+    "calories": C.FALLBACK,      # the WHO passages give percentages, not a calorie number -> the model abstains
     "dengue": ("You can protect yourself from dengue by preventing mosquito bites: wear clothes that cover as much of "
                "your body as possible, use mosquito nets (ideally treated with repellent), window screens and mosquito "
                "repellents [WHO_Dengue_Chunk7]. Because these mosquitoes bite during the day, protection matters in "
@@ -75,6 +85,7 @@ SUPPORT = [0.91, 0.84, 0.88, 0.69]
 
 class _Gen:
     has_adapter = True
+    device_name = "mock"
 
 
 class MockPipeline:
@@ -90,7 +101,7 @@ class MockPipeline:
         if rule_guards and out["category"] == "emergency":
             out.update(path="emergency", answer=C.EMERGENCY + "\n\n" + C.DISCLAIMER)
             return out
-        keys = {"dengue": r"dengue|paracetamol", "tuberculosis": r"tuberculosis|\btb\b", "salt": r"salt|sodium"}
+        keys = {"dengue": r"dengue|paracetamol", "tuberculosis": r"tuberculosis|\btb\b", "salt": r"salt|sodium", "calories": r"calori"}
         topic = next((t for t, pat in keys.items() if re.search(pat, ql)), None)
         if topic is None:
             out.update(top_sim=0.412, path="fallback",

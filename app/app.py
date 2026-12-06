@@ -32,7 +32,8 @@ def page_head(pipe, mode="gradio"):
     """Everything the browser needs, inlined: config, CSS, Three.js, the 3D core and the UI script."""
     docs, chunks = corpus_stats(ROOT)
     cfg = {"mode": mode, "has_adapter": bool(pipe.gen.has_adapter), "threshold": float(pipe.threshold),
-           "model": C.LLM.split("/")[-1], "docs": docs, "chunks": chunks}
+           "model": C.LLM.split("/")[-1], "docs": docs, "chunks": chunks,
+           "device": getattr(pipe.gen, "device_name", "GPU")}
     read = lambda f: open(os.path.join(WEB, f), encoding="utf-8").read()     # noqa: E731
     return (f'<meta name="viewport" content="width=device-width, initial-scale=1">'
             f"<script>window.APP_CONFIG = {json.dumps(cfg)};</script>"

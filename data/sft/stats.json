@@ -1,0 +1,35 @@
+{
+ "total": 600,
+ "train": 472,
+ "val": 49,
+ "answerable": 360,
+ "refusal": 120,
+ "insufficient": 120,
+ "teacher": "Qwen/Qwen2.5-3B-Instruct",
+ "refusal_cleaned": 0,
+ "manual_check": {
+  "checked": 58,
+  "passed": 49,
+  "failed": 9,
+  "pass_rate": 0.8448,
+  "val_before": 50,
+  "val_after": 49
+ },
+ "quality_filter_removed": {
+  "train/cross_document_citation": 26,
+  "train/drug_or_dose_in_answer": 4,
+  "train/nonsense_refusal_question": 36,
+  "train/reference_list": 1,
+  "train/truncated_sentence": 1,
+  "val/truncated_sentence": 1,
+  "val/nonsense_refusal_question": 4,
+  "val/cross_document_citation": 3,
+  "val/drug_or_dose_in_answer": 1,
+  "val/reference_list": 1
+ },
+ "by_type": {
+  "answerable": 337,
+  "refusal": 64,
+  "insufficient": 120
+ }
+}

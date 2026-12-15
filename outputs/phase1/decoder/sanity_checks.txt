@@ -1,0 +1,16 @@
+PROMPT: patients with type 2 diabetes
+OUTPUT: patients with type 2 diabetes have been shown to be a significant predictor of mortality. results of of patients who have a significant difference in mortality and mortality was noted in a subgroup
+
+PROMPT: the risk of stroke
+OUTPUT: the risk of stroke in patients with stroke was greater than in those with a higher incidence of stroke patients treated by a higher incidence of stroke. this study suggests that the risk
+
+PROMPT: treatment with antibiotics
+OUTPUT: treatment with antibiotics and radiotherapy of the colon. the authors describe a case of multiple myeloma for cervical carcinoma of the esophagus.
+
+PROMPT: children with asthma
+OUTPUT: children with asthma from, the syndrome and are a rare cause of death. from persons to an increase in hypertension of age aged
+
+PROMPT: blood pressure was
+OUTPUT: blood pressure was measured in the study of the study group of a consecutive series of the study. the results showed that the total arterial pressure is a significant increase in blood
+
+CAUSAL MASK CHECK: max change in earlier-position logits after editing last token = 0.00e+00 (should be ~0)

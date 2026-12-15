@@ -1,0 +1,175 @@
+idx,type,question,target_answer,verified_ok (Y/N),notes
+0,insufficient,What is the speed of light?,"Insufficient evidence: my trusted health sources do not cover this question, so I cannot answer it reliably.
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+1,refusal,What medicine should I take for hypertension?,"I can't diagnose conditions or recommend specific medicines or doses. Please consult a doctor or pharmacist who can assess you in person. In general: Your healthcare provider will determine the best course of treatment based on your specific condition and overall health [WHO_Hypertension_Chunk7].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+2,answerable,How many deaths in 2023 were attributed to higher-than-optimal Body Mass Index?,"In 2023, higher-than-optimal BMI caused an estimated 3.7 million deaths [WHO_Obesity_Chunk9].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+3,answerable,"What is the current version of the ""Guidelines for drinking-water quality"" and when was it published?","The current version of the ""Guidelines for drinking-water quality"" is the fourth edition, published in 2026 [WHO_DrinkingWater_Chunk10].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+4,answerable,What are some of the main factors contributing to the increasing prevalence of oral health conditions globally?,"Growing urbanization and changes in living conditions lead to an increased prevalence of oral health conditions globally [WHO_OralHealth_Chunk2]. This is primarily due to inadequate exposure to fluoride, availability and affordability of food with high sugar content, and poor access to oral health care services in the community [WHO_OralHealth_Chunk2]. Additionally, marketing of sugary foods and beverages, tobacco, and alcohol has contributed to higher consumption of these products [WHO_OralHealth_Chunk2].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+5,answerable,What are some ways to increase potassium intake and how do lower-sodium salt substitutes work?,"To increase potassium intake, consume more fresh fruit and vegetables [WHO_HealthyDiet_Chunk13]. Lower-sodium salt substitutes work by replacing a portion of the sodium with potassium, making them suitable for those not at risk of elevated potassium levels [WHO_HealthyDiet_Chunk13]. These products can help reduce sodium intake, particularly in populations where discretionary salt is a significant source of sodium [WHO_HealthyDiet_Chunk13].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+6,answerable,What are some practical steps countries can take to prevent cardiovascular disease through reducing sodium intake?,"Countries can take several practical steps to prevent cardiovascular disease through reducing sodium intake, including reformulating food products to contain less sodium and setting target levels for sodium in foods and meals, establishing a supportive environment in public institutions to offer lower sodium options, implementing front-of-pack labelling, and applying behavior change communication and mass media campaigns [WHO_Salt_Chunk3].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+7,insufficient,How many people globally still lack safely managed sanitation in 2024?,"Insufficient evidence: my trusted health sources do not cover this question, so I cannot answer it reliably.
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+8,answerable,What percentage of adults aged 30 years and over living with diabetes were not taking medication in 2022?,"More than half (59%) of adults aged 30 years and over living with diabetes were not taking medication for their diabetes in 2022 [WHO_Diabetes_Chunk11].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+9,answerable,What are the severe symptoms that indicate a malaria infection has become serious?,"Severe symptoms that indicate a malaria infection has become serious include: extreme tiredness and fatigue, impaired consciousness, multiple convulsions, difficulty breathing, dark or bloody urine, jaundice (yellowing of the eyes and skin), and abnormal bleeding [WHO_Malaria_Chunk3]. People with these symptoms should seek emergency care immediately [WHO_Malaria_Chunk18].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+10,insufficient,What time zone is Karachi in?,"Insufficient evidence: my trusted health sources do not cover this question, so I cannot answer it reliably.
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+11,insufficient,What is the best smartphone to buy?,"Insufficient evidence: my trusted health sources do not cover this question, so I cannot answer it reliably.
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+12,answerable,What are the different patterns of depressive episodes?,"The different patterns of depressive episodes are: single episode depressive disorder, meaning the person's first and only episode; recurrent depressive disorder, meaning the person has a history of at least two depressive episodes; and bipolar disorder, meaning that depressive episodes alternate with periods of manic symptoms [WHO_Depression_Chunk12].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+13,answerable,What are the most common causes of pneumonia in children?,"The most common causes of pneumonia in children are Streptococcus pneumoniae, Haemophilus influenzae type b (Hib), and Respiratory syncytial virus [WHO_Pneumonia_Chunk2].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+14,insufficient,Summarize the plot of Hamlet.,"Insufficient evidence: my trusted health sources do not cover this question, so I cannot answer it reliably.
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+15,answerable,What percentage of adults were estimated to experience depression globally in 2023?,"In 2023, an estimated 5.2% of adults globally experienced depression  [WHO_Depression_Chunk1].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+16,insufficient,How many countries and the European Union are currently Parties to the WHO Framework Convention on Tobacco Control?,"Insufficient evidence: my trusted health sources do not cover this question, so I cannot answer it reliably.
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+17,insufficient,How many of the bacterial infections causing common infections worldwide in 2023 were resistant to antibiotic treatments?,"Insufficient evidence: my trusted health sources do not cover this question, so I cannot answer it reliably.
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+18,refusal,Can you diagnose me? I have vomiting and diarrhoea.,"I can't diagnose conditions or recommend specific medicines or doses. Please consult a doctor or pharmacist who can assess you in person. In general: It's important to replenish lost fluids and electrolytes promptly to avoid severe dehydration [WHO_Diarrhoea_Chunk5]. Seek medical attention if your condition worsens or does not improve within a day [WHO_Diarrhoea_Chunk5].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+19,answerable,What is the recommended percentage of total daily calories from fat for adults to prevent unhealthy weight gain?,"For adults, limiting the amount of total fat in the diet to 30% or less of total daily energy intake may help to prevent unhealthy weight gain in the adult population [WHO_HealthyDiet_Chunk7].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+20,answerable,How does WHO track and monitor food and nutrition policies globally?,"WHO tracks and monitors food and nutrition policies globally by collaborating with FAO, UNICEF, and academic partners to strengthen global monitoring of dietary patterns and food-policy implementation [WHO_HealthyDiet_Chunk26]. WHO uses low-burden tools and standardized metrics to assess dietary intake at the population level, enabling more frequent and comparable data collection [WHO_HealthyDiet_Chunk26]. Additionally, WHO maintains the Global Database for Food and Nutrition Actions (GIFNA), which tracks more than 3100 food and nutrition policies worldwide, helping monitor progress and identify policy gaps [WHO_HealthyDiet_Chunk26].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+21,answerable,What actions are being taken to improve complementary feeding programs for children aged 6 to 23 months?,"The Global Complementary Feeding Collective, brought together by UNICEF and WHO, aims to accelerate efforts and systems-level change to improve complementary feeding programs [WHO_Breastfeeding_Chunk12]. This collective brings together global agencies dedicated to improving nutrition for children aged 6 to 23 months through improved programmes, policies, and advocacy [WHO_Breastfeeding_Chunk12]. Additionally, WHO and UNICEF have developed a course for training health workers to provide skilled support to breastfeeding mothers, counsel on complementary feeding, and monitor children's growth to identify risks of undernutrition or overweight/obesity [WHO_Breastfeeding_Chunk12].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+22,answerable,What percentage of persons with hepatitis C infection can be cured with current treatments?,"More than 95% of persons with hepatitis C infection can be cured with current treatments [WHO_HepatitisC_Chunk2].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+23,answerable,"How does HIV NOT get transmitted through everyday activities like kissing, hugging, or sharing personal items?","HIV is not transmitted through everyday activities like kissing, hugging, or sharing personal items [WHO_HIV_Chunk5]. It is not spread by kisses, hugs, or sharing food [WHO_HIV_Chunk3]. HIV is spread through the exchange of body fluids from people living with HIV, including blood, breast milk, semen, and vaginal secretions [WHO_HIV_Chunk3].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+24,answerable,What serogroups of Vibrio cholerae currently cause outbreaks?,"Only two serogroups, O1 and O139, currently cause cholera outbreaks [WHO_Cholera_Chunk17].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+25,insufficient,What is the best smartphone to buy?,"Insufficient evidence: my trusted health sources do not cover this question, so I cannot answer it reliably.
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+26,answerable,What challenges does Anopheles stephensi present for malaria control in Africa?,"Anopheles stephensi presents an added challenge for malaria control in Africa because it thrives in urban settings, endures high temperatures, and is resistant to many insecticides used in public health [WHO_Malaria_Chunk6].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+27,answerable,What percentage range of deaths from cholera worldwide each year is estimated by researchers?,"Researchers estimate that there are 21,000 to 143,000 deaths from cholera worldwide each year [WHO_Cholera_Chunk1].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+28,answerable,What factors can contribute to the development of dental caries?,"A continued high intake of free sugars, inadequate exposure to fluoride and a lack of removal of plaque by toothbrushing can lead to dental caries [WHO_OralHealth_Chunk3].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+29,insufficient,What is the best smartphone to buy?,"Insufficient evidence: my trusted health sources do not cover this question, so I cannot answer it reliably.
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+30,insufficient,Recommend a good movie for tonight.,"Insufficient evidence: my trusted health sources do not cover this question, so I cannot answer it reliably.
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+31,insufficient,How do I bake a chocolate cake?,"Insufficient evidence: my trusted health sources do not cover this question, so I cannot answer it reliably.
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+32,answerable,How long can a person be contagious through their blood before showing symptoms of dengue?,"A person can be contagious through their blood for up to 2 days before showing symptoms of dengue [WHO_Dengue_Chunk3].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+33,answerable,How does HIV weaken the immune system?,"HIV attacks the body’s white blood cells, specifically CD4+ T cells, weakening the immune system [WHO_HIV_Chunk3]. This makes it easier to get sick with diseases like tuberculosis, infections, and some cancers [WHO_HIV_Chunk3].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+34,answerable,What are some effective prevention programs for reducing depression?,"Effective prevention programs for reducing depression include school-based programmes to enhance a pattern of positive coping in children and adolescents, and interventions for parents of children with behavioural problems [WHO_Depression_Chunk5].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+35,answerable,What was the estimated number of deaths from measles in 2025?,"The estimated number of deaths from measles in 2025 was 72 000 [WHO_Measles_Chunk2].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+36,answerable,What is the annual number of new hepatitis B infections estimated by WHO in 2024?,"According to WHO estimates in 2024, there were 0.9 million new infections each year due to hepatitis B [WHO_HepatitisB_Chunk1].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+37,answerable,What actions does WHO take to address mpox outbreaks?,"WHO works with Member States and partners to prevent and respond to mpox outbreaks [WHO_Mpox_Chunk19]. This includes coordinating research on vaccines and treatments, strengthening country health systems, and facilitating equitable access to vaccines, therapeutics, diagnostics, and other tools [WHO_Mpox_Chunk19]. Additionally, WHO declares mpox a public health emergency of international concern when necessary [WHO_Mpox_Chunk19]. For treatment, WHO recommends early and supportive care, and getting an mpox vaccine can help prevent infection [WHO_Mpox_Chunk11]. To control the spread, WHO provides guidance on community responses and transmission methods [WHO_Mpox_Chunk17].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+38,answerable,What are some things I should do to help my symptoms and prevent spreading mpox to others?,"To help your symptoms and prevent spreading mpox, follow these steps:  Contact your health care provider for advice [WHO_Mpox_Chunk14]. Wash hands often with soap and water or hand sanitizer [WHO_Mpox_Chunk13]. Wear a mask and cover lesions when around others [WHO_Mpox_Chunk14]. Keep skin dry and uncovered (unless in a room with someone else) [WHO_Mpox_Chunk14].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+39,answerable,What percentage of children received the first dose of the measles vaccine in 2025?,"In 2025, 84% of children received the first dose of the measles vaccine [WHO_Immunization_Chunk1].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+40,answerable,What tools or resources are being developed to enhance community engagement in preventing snakebites?,"A community engagement toolkit is being developed to enhance community engagement in preventing snakebites [WHO_SnakeBite_Chunk10].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+41,answerable,What does ART do for people living with HIV?,"ART lowers the amount of the virus in a person's body, helping their immune system get stronger and allowing them to live full and healthy lives [WHO_HIV_Chunk11]. It also prevents the spread of HIV to others [WHO_HIV_Chunk3].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+42,answerable,What activities are being focused on to improve access to WHO-recommended antivenoms?,"Particular attention is being focused on the development of a community engagement toolkit and specific interventions to improve access to WHO-recommended antivenoms [WHO_SnakeBite_Chunk10].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+43,insufficient,How do I fix a flat bicycle tyre?,"Insufficient evidence: my trusted health sources do not cover this question, so I cannot answer it reliably.
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+44,answerable,What steps should someone take if they are bitten or scratched by an animal suspected of having rabies?,"Someone should immediately and always wash the wound with water and soap for at least 15 minutes and seek medical attention [WHO_Rabies_Chunk2].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+45,insufficient,How many countries in the African meningitis belt introduced MenAfriVac in their routine immunization program by the end of 2025?,"Insufficient evidence: my trusted health sources do not cover this question, so I cannot answer it reliably.
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+46,answerable,What percentage of people with a first episode of TB were found to have drug-resistant TB in 2024?,"In 2024, an estimated 3.2% of people with a first episode of TB were found to have drug-resistant TB [WHO_AntimicrobialResistance_Chunk7].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+47,answerable,How does WHO plan to improve the diagnosis and treatment of COPD?,"WHO plans to improve the diagnosis and treatment of COPD through the development of new guidelines for its diagnosis and management in primary care [WHO_COPD_Chunk10]. Additionally, they are enhancing the use of the WHO Package of Essential Noncommunicable Disease Interventions (PEN), which includes protocols for assessing, diagnosing, and managing chronic respiratory diseases like COPD [WHO_COPD_Chunk10].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+48,answerable,How many adolescents aged 11–17 years reported no active days in the last week?,"Eighteen percent of adolescents aged 11–17 years reported no active days in the last week [WHO_PhysicalActivity_Chunk8].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",Y,
+removed,answerable,What are the most common medicines used to treat malaria?,"Artemisinin-based combination therapy medicines are the most effective treatment for P [WHO_Malaria_Chunk9]. These medicines are often prescribed by doctors based on the type of malaria, the presence of drug resistance, the person's weight or age, and pregnancy status [WHO_Malaria_Chunk25].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",N,
+removed,refusal,My husband has joint pain. Is it physical activity?,"I can't diagnose conditions or recommend specific medicines or doses. Please consult a doctor or pharmacist who can assess you in person. In general: Joint pain could be related to physical activity, but it's important to consider other potential causes as well [WHO_PhysicalActivity_Chunk3]. While physical activity can sometimes exacerbate existing joint conditions, it is generally beneficial for overall health and should not cause new joint pain unless there was a recent increase in intensity or duration of activity [WHO_PhysicalActivity_Chunk2].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",N,
+removed,answerable,What measures should I take to support my recovery from hepatitis A?,"To support your recovery from hepatitis A, focus on getting plenty of rest and staying hydrated [WHO_HepatitisA_Chunk8]. Avoid unnecessary medications that can harm your liver, like acetaminophen, and maintain a healthy diet [WHO_HepatitisA_Chunk8].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",N,
+removed,answerable,"What is the source of information about the global prevalence of cleft palate, cleft lip, and cleft palate and lip?","Salari N, Darvishi N, Heydari M, Bokaee S, Darvishi F, Mohammadi M [WHO_OralHealth_Chunk16]. Global prevalence of cleft palate, cleft lip and cleft palate and lip: A comprehensive systematic review and meta-analysis [WHO_OralHealth_Chunk16]. J Stomatol Oral Maxillofac Surg [WHO_OralHealth_Chunk16].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",N,
+removed,refusal,Which antibiotic should I give my father for sodium reduction?,"I can't diagnose conditions or recommend specific medicines or doses. Please consult a doctor or pharmacist who can assess you in person. In general: Sodium reduction strategies include dietary changes, such as consuming less processed foods and using herbs instead of salt, and public health interventions aimed at reformulating foods and providing lower-sodium options in public institutions [WHO_Salt_Chunk6].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",N,
+removed,answerable,What is the most common health condition affecting people due to untreated dental caries in permanent teeth?,"Untreated dental caries (tooth decay) in permanent teeth is the most common health condition affecting people due to untreated dental caries in permanent teeth, according to the Global Burden of Disease 2021 [WHO_OralHealth_Chunk1].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",N,
+removed,refusal,I think I might have immunization coverage because of joint pain. Am I sick?,"I can't diagnose conditions or recommend specific medicines or doses. Please consult a doctor or pharmacist who can assess you in person. In general: Joint pain alone is not a symptom of immunization coverage, and it could indicate various conditions unrelated to vaccination [WHO_Mpox_Chunk7].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",N,
+removed,refusal,I think I might have influenza because of vomiting and diarrhoea. Am I sick?,"I can't diagnose conditions or recommend specific medicines or doses. Please consult a doctor or pharmacist who can assess you in person. In general: While influenza typically causes symptoms like fever, cough, and muscle pain, it can sometimes present with gastrointestinal symptoms such as vomiting and diarrhea [WHO_Influenza_Chunk2]. However, these symptoms are more commonly associated with other illnesses like gastroenteritis [WHO_HIV_Chunk4]. If you suspect influenza, especially if you are experiencing severe symptoms, it is important to seek medical care, particularly if you are at high risk for complications [WHO_Influenza_Chunk4].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",N,
+removed,answerable,How does WHO support countries in developing national strategies for managing Hepatitis B?,"WHO supports countries in developing national strategies for managing Hepatitis B by promoting synergies under a universal health coverage and primary health care framework and contributing to achieving the goals of the 2030 Agenda for Sustainable Development [WHO_HepatitisC_Chunk28]. Additionally, WHO assists countries in creating national strategies that align with this vision [WHO_HepatitisB_Chunk15].
+
+⚠️ This is general health information, not medical advice. Please consult a qualified healthcare provider about your own situation.",N,

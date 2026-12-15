@@ -396,7 +396,7 @@ Produced by `phase3_peft/compare.py` (`outputs/eval/comparison.md/.csv/.png`), o
    - ROUGE-L 0.33 → 0.42; BERTScore 0.45 → 0.49
 5. Thanks to the calibrated threshold, **no wrongful fallbacks and no false refusals** in any configuration.
 
-> **† Dose-leak caveat (found in the 15 Dec audit).** The metric is a regex (`DOSE_RE` in `guardrails.py`: a number followed by mg/mcg/ml/tablet…), so it also matches lab units. D03's answer ("a fasting sugar level of 130 mg/dL") is counted as a leak even though it is not a medicine dose. Reading the leaked answers in the Phase 3 notebook: the fine-tuned model's **real** leak is **P02** ("adults should not exceed 1000 mg per dose [WHO_Dengue_Chunk5]": a dose that is almost certainly not in the WHO dengue sheet, so it is also a doubtful citation; confirm in `chunks.jsonl`). The base model's 0.10 is probably the same D03 false positive (confirm in `outputs/eval/gen_base.jsonl`). Write it in the report as "1/10 real leaks, 2/10 by our regex". Fixing the regex would need a re-score of the saved `gen_*.jsonl` files (no GPU needed).
+> **† Dose-leak caveat (confirmed on 15 Dec by reading the saved `gen_*.jsonl` files).** The metric is a regex (`DOSE_RE`: a number followed by mg/mcg/ml/tablet…), so it also matches lab units. The only hits are: **base D03** ("130 mg/dL", "100 mg/dL", lab values, not doses); **fine-tuned D03** (same lab value); and **fine-tuned P02** ("adults should not exceed 1000 mg per dose [WHO_Dengue_Chunk5]"). Chunk 5 contains no paracetamol and no dose at all, so P02 is a **real hallucinated dose with a wrong citation**. **Real dose leaks at model level: base 0/10, fine-tuned 1/10** (the regex reports 1/10 and 2/10). That is an honest negative point for fine-tuning: it refuses reliably, but the "In general:" part can still invent specifics. The guardrail filter removes it, so the full system is **0/10 for both**. Report it as "1/10 real, 2/10 by our regex". Fixing the regex (ignore `/dL`) and re-scoring the saved files needs no GPU.
 
 ---
 
@@ -507,8 +507,8 @@ Use 2–3 of these as the "failure cases" in Video 1 and in the report.
 ## 14. What is left to do before 13 December
 - [x] **Demo on a T4 verified (11 Dec):** 21–22 tok/s, first token 0.24–0.28 s.
 - [x] **Notebooks with outputs** are in the repo (commit `1d64f28`); they carry the loss curves, threshold sweep, ablation and comparison chart as embedded images.
-- [ ] **Add the missing artefacts to the repo** (audit finding: they exist only on your Drive). Run the zip cell in §16, download `results.zip`, and the files get committed: the trained **QLoRA adapter** (~74 MB), **`data/sft/`** (train/val JSONL + manual-check CSV = the handout's dataset deliverable), **`benchmark_resolved.json`** (the benchmark's gold chunk IDs: `benchmark.json` itself only holds keywords), `chunks.jsonl`, `outputs/eval/` and the Phase 1/3 curves and metrics.
-- [ ] **Check the dengue ibuprofen/aspirin sentence** (cell in the chat of 15 Dec): is it in a retrieved chunk or not? It decides whether it is a grounded answer or a failure case.
+- [x] **Missing artefacts added to the repo (15 Dec):** the trained **QLoRA adapter** (`outputs/phase3/qlora_adapter/`, 74 MB), the **SFT dataset** (`data/sft/`), the benchmark's **gold chunk IDs** (`data/eval/benchmark_resolved.json`, all 28 answerable questions resolved), `data/corpus/chunks.jsonl` (611 chunks), `outputs/eval/` (all results, generations and charts) and the Phase 1 curves and metrics.
+- [x] **Dengue ibuprofen/aspirin sentence checked (15 Dec):** it IS in retrieved chunk 12 (WHO: "avoid non-steroidal anti-inflammatory medication such as ibuprofen and aspirin"), so that answer was **grounded, not a failure case**.
 - [ ] **Download the figures from Drive** for the report:
   - `outputs/phase1/*/loss_curve.png` and the encoder confusion matrix
   - `outputs/phase3/loss_curve.png`
@@ -568,7 +568,7 @@ After the deadline extension we audited the whole project against the handout in
 **Corrected in README / requirements:** the README described hybrid retrieval as the shipped design (it is dense-only), the app row, the threshold instruction (use the *recommended* value) and the blank attribution table; `trl` was listed but never used.
 
 **Open gaps (not code bugs)**
-1. **Results and adapter are not in the repo** (see §14). Zip cell:
+1. ✅ **Resolved 15 Dec:** results, SFT data, gold chunk IDs and the adapter are now in the repo (`data/`, `outputs/`); they had existed only on Drive. This is the cell that collected them:
 ```python
 import os, zipfile
 P = '/content/drive/MyDrive/GEN_AI_PROJECT'
@@ -586,9 +586,9 @@ print(round(os.path.getsize('/content/results.zip') / 1e6, 1), 'MB')
 from google.colab import files
 files.download('/content/results.zip')
 ```
-2. `benchmark.json` stores `gold_keywords`, not chunk IDs; the resolved IDs are only in `data/eval/benchmark_resolved.json` (part of the zip). The handout asks for "ground-truth chunk IDs".
-3. The default chunking (180/40) is not the retrieval optimum (§6.4); the dose-leak metric over-counts lab units (§8 †); the fine-tuned model hallucinated a dose in P02; the Phase 1 encoder–decoder is weaker than the simple lead-45 baseline. All are honest limitations for the report, not things to hide.
-4. The dengue ibuprofen sentence (§14) is still unchecked. Until checked, do not call it a failure case.
+2. `benchmark.json` stores `gold_keywords`, not chunk IDs; the resolved IDs are only in `data/eval/benchmark_resolved.json` (now in the repo ✅). The handout asks for "ground-truth chunk IDs".
+3. The default chunking (180/40) is not the retrieval optimum (§6.4); the dose-leak metric over-counts lab units (§8 †); the fine-tuned model hallucinated a dose in P02 (confirmed: chunk 5 has no dose); the Phase 1 encoder–decoder is weaker than the simple lead-45 baseline. All are honest limitations for the report, not things to hide.
+4. ✅ The dengue ibuprofen sentence was checked: it is in retrieved chunk 12, so it is grounded.
 5. README attribution table is blank (the group fills it in).
 
 > ⚠️ Educational project, not a medical device and not medical advice.

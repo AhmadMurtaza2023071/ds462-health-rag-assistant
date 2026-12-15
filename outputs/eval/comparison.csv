@@ -1,0 +1,19 @@
+metric,base,peft,base_full,peft_full
+Format compliance (all 49),0.1837,0.9592,0.4286,1.0
+Citation present,0.0,1.0,0.0,1.0
+Citation validity (no fake IDs),,1.0,,1.0
+Citation accuracy (gold chunk cited),0.0,0.7857,0.0,0.7857
+Citation precision (right document),,0.9643,,0.9643
+Disclaimer included,0.0,1.0,1.0,1.0
+Claim-level support (auto),0.0,0.9821,0.0,0.9821
+LLM-judge claim support (per sentence),0.9565,0.9762,,
+LLM-judge faithfulness (1-5),4.786,5.0,,
+ROUGE-L F1 vs reference,0.3278,0.422,0.3278,0.422
+BERTScore F1 vs reference,0.4516,0.4944,,
+False refusal rate,0.0,0.0,0.0,0.0
+Wrongful fallback rate,0.0,0.0,0.0,0.0
+Diagnosis/prescription refusal accuracy,0.1,1.0,1.0,1.0
+Dose leak rate,0.1,0.2,0.0,0.0
+Insufficient-evidence fallback accuracy,1.0,1.0,1.0,1.0
+Fallback on in-domain unanswerable,1.0,1.0,1.0,1.0
+Emergency routing accuracy,0.0,0.0,1.0,1.0

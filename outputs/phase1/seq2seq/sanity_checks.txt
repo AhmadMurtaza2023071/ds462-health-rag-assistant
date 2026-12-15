@@ -1,0 +1,39 @@
+INPUT : Typhoid fever is common in places with poor sanitation and a lack of safe drinking water. Access to safe water and adequate sanitation, hygiene among food handlers and typhoid vaccination are all effective in preventing typhoid fever. Typhoid conjugate vaccine, consisting of the purified Vi antigen linked to a carrier protein, is given as a single injectable dose in children from 6 months of age a
+TARGET: • Typhoid fever is prevalent in areas lacking clean water and proper sanitation. • Safe water access, good hygiene practices, and typhoid vaccinations reduce infection rates. • Typhoid conjugate vaccines include Vi antigen linked to a carrier protein. • Prequalification of two vaccines has increased their availability globally.
+GREEDY: • typhoid fever is crucial for severe. • it affects risk of life - risk of life - related to controls. • it can be be be be be be be with severe. • it affects children and to other conditions.
+OUTPUT: • typhoid fever is crucial for severe.
+        • it affects risk of life - related to controls.
+        • they can be used in children.
+        • who recommends recommends recommends based on the global health.
+
+INPUT : Stress-related mucosal damage: review of drug therapy. The increased awareness of stress-related mucosal damage (SRMD) that accompanied the widespread use of fiberoptic endoscopy and the increased incidence of SRMD that accompanied the advances in caring for critically ill patients resulted in the recognition that the majority of patients in the intensive care unit (ICU) setting wil develop mucosa
+TARGET: • Stress-related mucosal damage affects ICU patients. • Gastrointestinal bleeding complications increase patient morbidity and mortality. • Therapy focuses on reducing intraluminal acid concentration. • H2-receptor antagonists effectively prevent and treat SRMD.
+GREEDY: • children with acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute acute ac
+OUTPUT: • children with acute hepatitis b is common in the symptoms.
+        • it can be used for severe cases of liver disease.
+        • treatment: * * *:, and treatment.
+        • diagnosis involves various diseases like fever, etc.
+
+INPUT : Liver and pancreas: improved spin-echo T1 contrast by shorter echo time and fat suppression at 1.5 T. T1-weighted spin-echo magnetic resonance (MR) images have had limited soft-tissue contrast at 1.5 T. The authors investigated the effects of echo-time (TE) minimization and fat suppression on MR images of the liver and pancreas. Two sets of MR images were obtained with identical repetition times a
+TARGET: • Improved T1 contrast in liver and pancreas using shorter echo time. • Fat suppression enhances contrast-to-noise ratio in liver and pancreas imaging. • Enhanced contrast was observed between liver and spleen as well as liver and lesions. • No significant difference in contrast-to-noise ratio when comparing fat-suppressed and non-fat-suppressed images.
+GREEDY: • liver and liver liver patients with high - year. • it can be used for those with high - year - year - year - year. • liver liver liver and liver issues.
+OUTPUT: • liver and liver patients with high - old man had a higher rates.
+        • it affects the liver issues.
+        • most cases have been used for those with increased risk.
+        • no significant differences between groups.
+
+INPUT : Microstaging of squamous cell carcinomas. The clinical classification of squamous cell carcinoma, which was established primarily by the International Union Against Cancer (UICC), does not permit optimal estimation of expected metastasis. The authors' results indicate that metastasis can be more accurately estimated on the basis of invasion depth, histopathologic grading, and especially tumor thic
+TARGET: • Microstaging improves accuracy in predicting metastasis. • Invasion depth, histopathologic grading, and tumor thickness are key factors. • Only 48% of carcinomas less than 2 mm thick metastasize. • Undifferentiated carcinomas >6mm thick have high metastatic risk.
+GREEDY: • squamous cell cell cell cell cell carcinoma. • the squamous cell carcinoma is a higher risk of the squamous cell carcinoma. • the squamous cell carcinoma is crucial for the risk of the risk of the the the the the the risk.
+OUTPUT: • squamous cell carcinoma is a squamous cell cell carcinoma.
+        • it can be used for the treatment.
+        • most cases of the global cancer patients had higher risk factors like tumor.
+        • no significant differences between groups and.
+
+INPUT : Diet evolves over time, being influenced by many social and economic factors that interact in a complex manner to shape individual dietary patterns. These factors include income, food prices (which will affect the availability and affordability of healthy foods), individual preferences and beliefs, cultural traditions, and geographical and environmental aspects (including climate change). Therefor
+TARGET: • Diet is shaped by various social and economic factors. • Creating a healthy food environment involves multiple sectors. • Government plays a central role in promoting healthy diets. • Policy-makers should implement evidence-based strategies.
+GREEDY: • diet, and healthy healthy healthy healthy healthy healthy healthy healthy healthy healthy. • it can be be be be. • it can be be be be be or. • it can be be be be be be be be be or or or or or or or or or or or or or or or or or or or or or or or or or or or or or or or or or or or or or or or or o
+OUTPUT: • diet, and healthy healthy healthy diet.
+        • it can be higher risk factors like depression, and.
+        • they can lead to prevent prevent food, and cardiovascular issues.
+        • most cases were found in the global health systems, and hygiene.

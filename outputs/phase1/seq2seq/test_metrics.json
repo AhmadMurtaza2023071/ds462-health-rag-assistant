@@ -1,0 +1,9 @@
+{
+ "test_rougeL_f1": 0.1847,
+ "decoding_ablation": {
+  "greedy": 0.1314,
+  "greedy_no_repeat_3gram_penalty_1.3": 0.1847,
+  "lead_45_words_baseline": 0.213
+ },
+ "n_test": 100
+}

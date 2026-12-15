@@ -23,7 +23,7 @@ sources do not cover a question.
 | `phase2_rag/` | `ingest.py`, `chunking.py`, `retriever.py` (FAISS + BM25 hybrid), `guardrails.py`, `prompts.py`, `generator.py`, `rag_pipeline.py`, `benchmark.json` (49 Qs), `evaluate.py`, `ablate_retrieval.py`, `judge.py`, `phase2_colab.ipynb` |
 | `phase3_peft/` | `build_sft_dataset.py` (~600 examples), `train_qlora.py`, `compare.py`, `phase3_colab.ipynb` |
 | `app/` | AEGIS demo (bonus): `app.py` = Gradio server + custom 3D web UI with streamed answers (`python app/app.py --share` on Colab; add `--mock` to try the UI without a GPU); `web/` = the front-end |
-| `data/`, `outputs/` | Created when the scripts run (corpus, indexes, checkpoints, curves, eval results) |
+| `data/`, `outputs/` | Snapshot of our run, committed for grading: corpus chunks, SFT dataset, resolved benchmark (gold chunk IDs), evaluation results and charts, Phase 1 curves, and the **trained QLoRA adapter** (`outputs/phase3/qlora_adapter/`). Large regenerable files (indexes, checkpoints) are not committed |
 
 ## How to run (everything on Google Colab, free T4 GPU)
 1. Upload this folder to Google Drive as **`MyDrive/GEN_AI_PROJECT`** (no spaces), or push it to GitHub and clone it.

@@ -1,0 +1,47 @@
+{
+ "test_acc": 0.61,
+ "confusion": [
+  [
+   226,
+   6,
+   11,
+   3,
+   30
+  ],
+  [
+   23,
+   52,
+   2,
+   4,
+   49
+  ],
+  [
+   17,
+   2,
+   92,
+   12,
+   33
+  ],
+  [
+   11,
+   3,
+   10,
+   189,
+   38
+  ],
+  [
+   56,
+   28,
+   59,
+   71,
+   173
+  ]
+ ],
+ "labels": [
+  "Neoplasms",
+  "Digestive system diseases",
+  "Nervous system diseases",
+  "Cardiovascular diseases",
+  "General pathological conditions"
+ ]
+}

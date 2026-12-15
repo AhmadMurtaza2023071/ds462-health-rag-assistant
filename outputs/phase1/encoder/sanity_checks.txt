@@ -1,0 +1,14 @@
+INPUT: Patients with metastatic breast carcinoma received adjuvant chemotherapy and tumor size was reduced.
+PRED : Neoplasms (p=0.92)
+
+INPUT: Acute myocardial infarction and coronary artery stenosis were treated with percutaneous angioplasty.
+PRED : Cardiovascular diseases (p=0.84)
+
+INPUT: Seizure frequency in children with epilepsy decreased after treatment with the anticonvulsant drug.
+PRED : Nervous system diseases (p=0.79)
+
+INPUT: Endoscopy revealed gastric ulcers and inflammation of the colon in patients with Crohn's disease.
+PRED : Digestive system diseases (p=0.68)
+
+INPUT: Sepsis and systemic inflammatory response were associated with higher mortality in intensive care.
+PRED : General pathological conditions (p=0.63)

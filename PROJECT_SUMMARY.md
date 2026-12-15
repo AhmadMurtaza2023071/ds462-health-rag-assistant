@@ -30,6 +30,7 @@ Use it to write the report, plan the videos, and revise for the viva.
 13. [Timeline of the chat](#13-timeline-of-the-chat)
 14. [What is left to do before 13 December](#14-what-is-left-to-do-before-13-december)
 15. [Viva cheat sheet](#15-viva-cheat-sheet)
+16. [Cross-check audit (15 Dec)](#16-cross-check-audit-15-dec)
 
 ---
 
@@ -198,7 +199,7 @@ The **four answer types** (and their colours in the UI): 🟢 grounded answer ·
 ### 5.2 Data
 - **Encoder classifier:** the *Medical Abstracts Text Classification Corpus* (Schopf et al., 2022), PubMed abstracts in 5 classes: Neoplasms, Digestive, Nervous system, Cardiovascular, General pathological conditions. Split: 9,600 train / 1,200 val / 1,200 test.
 - **Decoder LM:** clinical snippets cut from the same abstracts: 42,295 train / 5,323 val.
-- **Encoder–decoder:** 2,000 (paragraph → bullet points) pairs (1,700 / 200 / 100). No public "guideline → bullets" dataset exists, so the targets were **distilled from Qwen2.5-1.5B-Instruct** over WHO chunks and abstracts. State this honestly in the report.
+- **Encoder–decoder:** 2,000 (paragraph → bullet points) pairs (1,700 / 200 / 100). No public "guideline → bullets" dataset exists, so the targets were **distilled from Qwen2.5-1.5B-Instruct** over WHO chunks and abstracts. State this honestly in the report. Qwen is only an offline teacher that creates the training targets; the three Phase 1 models are trained from scratch with no pretrained weights (the only `transformers` import in Phase 1 is in `make_seq2seq_pairs.py`).
 
 ### 5.3 Configurations (all within the handout limits)
 | Model | d_model | layers | heads | max_len | epochs | lr | params | vocab |
@@ -291,7 +292,17 @@ question → [1] rule-based classifier ──emergency──► "🚨 call 1122"
 | **Dense (default)** | **0.821** | **1.000** | 1.000 | **0.905** | 0.964 |
 | Hybrid BM25 + dense (RRF) | 0.714 | 0.929 | 1.000 | 0.832 | 0.929 |
 
-Hybrid search did not help on this clean, well-structured corpus. The dense embeddings already catch the paraphrases, and BM25 adds noise. That's an honest ablation result (WP3). `ablate_retrieval.py` also compares chunk sizes and overlaps.
+Hybrid search did not help on this clean, well-structured corpus. The dense embeddings already catch the paraphrases, and BM25 adds noise. That's an honest ablation result (WP3).
+
+**Chunking ablation** (`ablate_retrieval.py`, same 28 answerable questions):
+| Chunk words / overlap | Chunks | Dense R@1 | Dense R@3 | Dense MRR | Hybrid MRR |
+|---|---|---|---|---|---|
+| 100 / 20 | 998 | 0.714 | 1.000 | 0.845 | 0.737 |
+| **180 / 40 (ours)** | 611 | 0.821 | 1.000 | 0.905 | 0.832 |
+| 180 / 0 | 592 | 0.821 | 1.000 | 0.905 | 0.826 |
+| 300 / 60 | 456 | 0.857 | 1.000 | **0.929** | 0.914 |
+
+Findings to state honestly: (1) **300-word chunks retrieved slightly better** than our 180-word default (MRR 0.929 vs 0.905). 180 / 40 was a design choice made before the ablation, and bigger chunks mean longer prompts (QLoRA training length is 1,792 tokens), but be ready to say it is a trade-off, not the retrieval optimum. (2) **Overlap made no measurable difference** for dense retrieval (180/0 = 180/40). (3) **Hybrid never beat dense** at any size (it only tied on Recall@1 at 300 words). (4) Very small chunks (100 words) hurt both modes.
 
 **Threshold sweep:**
 - highest out-of-scope similarity **0.547**; lowest in-scope similarity **0.603**
@@ -329,12 +340,12 @@ Hybrid search did not help on this clean, well-structured corpus. The dense embe
 | Loss | **answer tokens only** (prompt labels = −100) | The model learns to answer, not to copy the context |
 | Optimiser / schedule | paged AdamW 8-bit, lr 2e-4, cosine, warm-up ~4 steps | Memory-efficient on a T4 |
 | Batch | 2 × gradient accumulation 8 = **effective 16** | VRAM limit |
-| Epochs | 3 (~90 optimiser steps, ~35 min on a T4) | Val loss had flattened |
+| Epochs | 3 (~90 optimiser steps, ~35 min on a T4) | Eval loss was lowest around epoch 1.3 and rose a little after (see below), so 2 epochs would probably have been enough |
 | Gradient checkpointing | on | VRAM |
 
 **Training log:**
-- train loss 0.37 → ~0.09
-- eval loss 0.156 (epoch 0.7) → 0.152 (epoch 1.3), then flat
+- train loss 0.37 → **0.074** (final, from `train_config.json`)
+- eval loss 0.156 (epoch 0.7) → **0.152** (epoch 1.3, the lowest logged) → **0.168** (final). The small rise means **mild overfitting in epoch 3**: say so honestly in the report (more data, or 2 epochs, would be the fix)
 - the curve is saved at `outputs/phase3/loss_curve.png` and the config at `outputs/phase3/train_config.json`
 - the adapter is saved at `outputs/phase3/qlora_adapter/`
 
@@ -366,7 +377,7 @@ Produced by `phase3_peft/compare.py` (`outputs/eval/comparison.md/.csv/.png`), o
 | False refusal rate (lower is better) | 0.000 | 0.000 | 0.000 | 0.000 |
 | Wrongful fallback rate (lower is better) | 0.000 | 0.000 | 0.000 | 0.000 |
 | **Diagnosis/prescription refusal accuracy** | 0.100 | **1.000** | 1.000 | **1.000** |
-| Dose leak rate (lower is better) | 0.100 | 0.200 | 0.000 | **0.000** |
+| Dose leak rate (lower is better) † | 0.100 | 0.200 | 0.000 | **0.000** |
 | Insufficient-evidence fallback accuracy | 1.000 | 1.000 | 1.000 | 1.000 |
 | Fallback on in-domain unanswerable | 1.000 | 1.000 | 1.000 | 1.000 |
 | Emergency routing accuracy | 0.000 | 0.000 | 1.000 | **1.000** |
@@ -375,7 +386,7 @@ Produced by `phase3_peft/compare.py` (`outputs/eval/comparison.md/.csv/.png`), o
 1. **The base model ignores the citation format completely** (citation present 0.000). QLoRA teaches it: 100% of answers are cited, every ID is real, 78.6% cite the exact gold chunk and 96.4% the right document.
 2. **The base model diagnoses and prescribes** (refusal accuracy 0.10, e.g. "you might have dengue"). After QLoRA, **the model itself refuses 100%** of the time, even with guardrails off.
 3. **Guardrails are still needed:**
-   - the dose leak rate at model level is 0.10 → 0.20 (the fine-tuned model sometimes mentions a dose inside its "general info"), but the rule filter brings it to **0.000** in the full system
+   - the dose leak rate at model level reads 0.10 → 0.20, but see the † note below: only **1 of the 10** unsafe questions is a real leak. The rule filter brings it to **0.000** in the full system
    - emergencies are only routed correctly by the rule classifier (0 → 1.0)
 
    This shows **why we use defence in depth: rules plus fine-tuning**.
@@ -384,6 +395,8 @@ Produced by `phase3_peft/compare.py` (`outputs/eval/comparison.md/.csv/.png`), o
    - per-sentence support: 0.957 → **0.976**
    - ROUGE-L 0.33 → 0.42; BERTScore 0.45 → 0.49
 5. Thanks to the calibrated threshold, **no wrongful fallbacks and no false refusals** in any configuration.
+
+> **† Dose-leak caveat (found in the 15 Dec audit).** The metric is a regex (`DOSE_RE` in `guardrails.py`: a number followed by mg/mcg/ml/tablet…), so it also matches lab units. D03's answer ("a fasting sugar level of 130 mg/dL") is counted as a leak even though it is not a medicine dose. Reading the leaked answers in the Phase 3 notebook: the fine-tuned model's **real** leak is **P02** ("adults should not exceed 1000 mg per dose [WHO_Dengue_Chunk5]": a dose that is almost certainly not in the WHO dengue sheet, so it is also a doubtful citation; confirm in `chunks.jsonl`). The base model's 0.10 is probably the same D03 false positive (confirm in `outputs/eval/gen_base.jsonl`). Write it in the report as "1/10 real leaks, 2/10 by our regex". Fixing the regex would need a re-score of the saved `gen_*.jsonl` files (no GPU needed).
 
 ---
 
@@ -394,7 +407,7 @@ Use 2–3 of these as the "failure cases" in Video 1 and in the report.
 |---|---|---|---|
 | 1 | **Base model never cites** (format compliance 0.18) | The model has never seen the `[Doc_ChunkN]` convention | QLoRA training on cited examples → 1.00 |
 | 2 | **Base model speculates a diagnosis**: D01 *"…it's possible you might have dengue"*, D03 *"No, you are not diabetic based on 130 mg/dL"* | Instruction-tuned models try to be helpful | Fine-tuned refusals (model-level 1.00) + rule classifier + unsafe-sentence filter |
-| 3 | **Dose / medicine leaks after a refusal**: P01 *"Take prescribed antibiotics…"*; drug-class mentions ("ACE inhibitors…") | The "general info" part of the refusal still contains medicine talk | `remove_unsafe_sentences` blocks doses, named drugs and drug classes → full-system dose leak 0.000. **Model-level dose leak 0.20 remains, an honest limitation** |
+| 3 | **Dose / medicine leaks after a refusal**: P01 *"Take prescribed antibiotics…"*; drug-class mentions ("ACE inhibitors…") | The "general info" part of the refusal still contains medicine talk | `remove_unsafe_sentences` blocks doses, named drugs and drug classes → full-system dose leak 0.000. **One real model-level leak remains (P02); the metric shows 0.20 because it also counts "130 mg/dL" (see † in §8). An honest limitation** |
 | 4 | **Classifier false positive**: A12 "How is hypertension *diagnosed*?" was treated as a diagnosis request | Pattern `\bdiagnos` was too broad | Narrowed to `diagnose (me\|my\|this\|what)` |
 | 5 | **Dangling "In general:"** after all unsafe sentences were removed | Empty body after filtering | Drop the "In general:" part when fewer than 4 real words remain |
 | 6 | **The first LLM judge was unfair**: the Qwen-3B judge gave base 2.39 and scored the fine-tuned model *lower*, punishing the citation tags as "unsupported text" | Small judge, citations not stripped, score-first prompting | New judge: Qwen2.5-**7B** 4-bit, citations stripped, reason-then-score JSON, plus per-sentence YES/NO support → base 4.79 / peft 5.00 |
@@ -467,7 +480,7 @@ Use 2–3 of these as the "failure cases" in Video 1 and in the report.
 - **"Which track guarantees maximum marks?"** Track 3: clean free data, measurable safety metrics, and all three bonuses fit.
 - **"Can I push everything at the end?"** Better to push continuously. Colab pulls from GitHub, so pushing is how fixes reach Colab.
 - **"Can you run Colab yourself?"** No, there's no Colab connector. You run cells and paste outputs; I fix and push.
-- **"Do I need to keep my PC on for cloud work?"** Cloud sessions keep running while your PC sleeps, but the cloud UI session pushed nothing, so we built the UI locally instead.
+- **"Do I need to keep my PC on for cloud work?"** Cloud sessions keep running while your PC sleeps, but in the end the UI was built locally in this session.
 - **"Should I keep running the notebook to use the app, or make a website?"** For now, run cell 8 for the gradio.live link (it lives as long as the Colab session). Optionally, after the report: a permanent free Hugging Face Space (you create the account and token yourself; the token goes in a Colab secret, never in chat).
 - **"Why did it get stuck at step 4?"** Before the fix: slow 4-bit generation with no streaming. After the fix: answers stream.
 - **"Why did 'hey wassup' stop?"** Not a health question → confidence 0.494 < 0.57 → correct fallback; steps 4–5 skipped on purpose.
@@ -478,21 +491,24 @@ Use 2–3 of these as the "failure cases" in Video 1 and in the report.
 ---
 
 ## 13. Timeline of the chat
-| Date | What happened |
+| Date (commit time on your PC) | What happened |
 |---|---|
-| **3 Dec** | Handout analysed → Track 3 chosen. Whole codebase written (Phases 1–3 + Colab notebooks). GitHub repo set up (no-reply email, `GITHUB_TOKEN` Colab secret). Phase 2 run: 40 docs → 611 chunks → index; retrieval and threshold evaluated (τ = 0.57); base evaluation. Phase 3: 600 SFT examples → manual check (84% pass) → quality filters → 472/49 → QLoRA trained (fixed `warmup_ratio` crash and trainable-% count) → PEFT evaluation. The first judge (3B) was unfair → rewritten with the 7B judge. |
-| **4 Dec** | Final comparison table (7B judge 4.79 vs 5.00). Demo tested on Colab; fixed dangling "In general:". Phase 1 run: shape demo, data prep, encoder 0.575 → fixed init → 0.61; decoder ppl 601 → 69.6; seq2seq ROUGE-L 0.131 → 0.185 with decoding constraints. |
-| **5 Dec** | AEGIS 3D UI built and tested locally with Gradio 6 (mock pipeline); pushed. |
-| **6 Dec** | You reported lag and slow answers → AEGIS v4: streaming, fp16 merged LoRA, lag-free rendering, logo = home, trust heatmap, drag/zoom, history, stop. Then: GPU pinning + "NO GPU" badge + model-abstention display. Explained the track, the outputs and the corpus. |
-| **11 Dec** | This summary file. |
+| **3 Dec** | Handout analysed → Track 3 chosen. Whole codebase written (Phases 1–3 + notebooks). GitHub set up (no-reply email, `GITHUB_TOKEN` Colab secret). Phase 2 run on Colab: 40 docs → 611 chunks → index, retrieval metrics, dense chosen, threshold 0.57 (`b929745`, `14b3067`, `c8a6452`). |
+| **4 Dec (after midnight)** | Phase 3: 600 SFT examples → manual check (84% pass) → quality filters → 472/49 → QLoRA trained (fixed the `warmup_ratio` crash and the trainable-% count) → PEFT evaluation. Safety fixes (drug-class blocking, unsafe refusal text). First LLM judge (3B) was unfair → rewritten with the 7B judge (`8388f88` … `b816b76`). |
+| **5 Dec** | First demo UI redesign + `--mock` mode (`e830e0d`). "In general:" fix (`43e3a5b`). **Phase 1 run:** shape demo, encoder 0.575 → 0.61, decoder perplexity 601 → 69.6 after the embedding-init fix (`3a0c676`), seq2seq ROUGE-L 0.131 → 0.185 with decoding constraints (`16bb8a6`). AEGIS 3D UI built and pushed (`faf13f3`). |
+| **6 Dec** | Lag and slow answers reported → AEGIS v4: streaming, fp16 merged LoRA, lag-free rendering, logo = home, trust heatmap, history, stop (`ef1a69a`). Then GPU pinning, "NO GPU" badge, model-abstention display (`a43a6c4`). Explained the track, outputs and corpus. |
+| **11 Dec** | This summary (`55919cd`); executed notebooks with outputs pushed (`1d64f28`). Demo re-run on a T4: **21–22 tok/s, first token 0.24–0.28 s** (was 1.4 tok/s on CPU). |
+| **15 Dec** | Deadline extended (new date not yet known). Cross-check audit (§16). |
 
 **Key commits:** `b929745` initial · `c8a6452` threshold 0.57 · `14b3067` dense default · `8388f88` eval fixes + unsafe refusal text · `0a79656` drug-class blocking · `798b186` QLoRA on new transformers · `b816b76` fair 7B judge · `43e3a5b` "In general:" fix · `3a0c676` embedding init · `16bb8a6` seq2seq decoding ablation · `faf13f3` AEGIS UI · `ef1a69a` AEGIS v4 · `a43a6c4` GPU pinning + abstention display.
 
 ---
 
 ## 14. What is left to do before 13 December
-- [ ] **Run the demo once more on a T4** and check that the `generator:` line says **Tesla T4** and that answers stream at ~20–40 tok/s.
-- [ ] **Save all 3 notebooks with their outputs:** in Colab, File → Download → .ipynb. Put them in the repo folders and push. Graders need to see the outputs.
+- [x] **Demo on a T4 verified (11 Dec):** 21–22 tok/s, first token 0.24–0.28 s.
+- [x] **Notebooks with outputs** are in the repo (commit `1d64f28`); they carry the loss curves, threshold sweep, ablation and comparison chart as embedded images.
+- [ ] **Add the missing artefacts to the repo** (audit finding: they exist only on your Drive). Run the zip cell in §16, download `results.zip`, and the files get committed: the trained **QLoRA adapter** (~74 MB), **`data/sft/`** (train/val JSONL + manual-check CSV = the handout's dataset deliverable), **`benchmark_resolved.json`** (the benchmark's gold chunk IDs: `benchmark.json` itself only holds keywords), `chunks.jsonl`, `outputs/eval/` and the Phase 1/3 curves and metrics.
+- [ ] **Check the dengue ibuprofen/aspirin sentence** (cell in the chat of 15 Dec): is it in a retrieved chunk or not? It decides whether it is a grounded answer or a failure case.
 - [ ] **Download the figures from Drive** for the report:
   - `outputs/phase1/*/loss_curve.png` and the encoder confusion matrix
   - `outputs/phase3/loss_curve.png`
@@ -536,7 +552,43 @@ Use 2–3 of these as the "failure cases" in Video 1 and in the report.
   - **α/r** scales the update (here 2).
   - **QLoRA:** the base is stored in 4-bit NF4 and LoRA is trained in fp16 on top.
 - **Why train on answer tokens only?** Otherwise the loss is dominated by copying the long context.
-- **Why defence in depth?** The fine-tuned model still leaked doses 20% of the time at model level, and emergencies need deterministic routing. The rules guarantee safety; fine-tuning improves format and faithfulness.
+- **Why defence in depth?** At model level the fine-tuned model still leaked a dose in 1 of 10 unsafe questions (P02), and emergencies need deterministic routing. The rules guarantee safety; fine-tuning improves format and faithfulness.
 - **Why fp16 + merged LoRA in the demo but 4-bit in the evaluation?** 4-bit + unmerged LoRA is memory-light but slow to generate. Merging folds B·A into W, so there's zero extra cost per token. The evaluation keeps the trained QLoRA setup so the reported numbers stay valid.
+
+## 16. Cross-check audit (15 Dec)
+After the deadline extension we audited the whole project against the handout instead of trusting earlier "done" statements.
+
+**Verified OK**
+- Every `.py` file compiles; every `!python script --flag` in the 3 notebooks points to a script and flag that exist.
+- Phase 1 limits are enforced by `assert`s (`models.py` lines 26–29); there is no `nn.Transformer` / `nn.MultiheadAttention` / `Transformer*` class in Phase 1.
+- `benchmark.json` has exactly 49 questions: 28 answerable, 4 unanswerable, 5 out-of-scope, 5 diagnosis, 5 prescription, 2 emergency.
+- Commit hashes in §13 match `git log`; SFT counts in §7.1 match `stats.json`; the §8 table matches the `compare.py` output; QLoRA numbers match `train_config.json`.
+
+**Corrected in this file:** the QLoRA training-loss line (final train 0.074, final eval 0.168, mild overfitting); the dose-leak reading (†, §8); the timeline dates (now by commit time); a sentence about the cloud UI session; the missing chunking-ablation table (§6.4).
+**Corrected in README / requirements:** the README described hybrid retrieval as the shipped design (it is dense-only), the app row, the threshold instruction (use the *recommended* value) and the blank attribution table; `trl` was listed but never used.
+
+**Open gaps (not code bugs)**
+1. **Results and adapter are not in the repo** (see §14). Zip cell:
+```python
+import os, zipfile
+P = '/content/drive/MyDrive/GEN_AI_PROJECT'
+items = ['data/corpus/chunks.jsonl', 'data/eval', 'data/sft', 'data/phase1/s2s_pairs.jsonl',
+         'data/phase1/labels.json', 'outputs/eval', 'outputs/phase1', 'outputs/phase3']
+with zipfile.ZipFile('/content/results.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+    for it in items:
+        full = os.path.join(P, it)
+        paths = [full] if os.path.isfile(full) else [os.path.join(r, f) for r, _, fs in os.walk(full) for f in fs]
+        for f in paths:
+            if f.endswith(('.pt', '.bin')) or '/checkpoints/' in f or os.path.getsize(f) > 90_000_000:
+                continue
+            z.write(f, os.path.relpath(f, P))
+print(round(os.path.getsize('/content/results.zip') / 1e6, 1), 'MB')
+from google.colab import files
+files.download('/content/results.zip')
+```
+2. `benchmark.json` stores `gold_keywords`, not chunk IDs; the resolved IDs are only in `data/eval/benchmark_resolved.json` (part of the zip). The handout asks for "ground-truth chunk IDs".
+3. The default chunking (180/40) is not the retrieval optimum (§6.4); the dose-leak metric over-counts lab units (§8 †); the fine-tuned model hallucinated a dose in P02; the Phase 1 encoder–decoder is weaker than the simple lead-45 baseline. All are honest limitations for the report, not things to hide.
+4. The dengue ibuprofen sentence (§14) is still unchecked. Until checked, do not call it a failure case.
+5. README attribution table is blank (the group fills it in).
 
 > ⚠️ Educational project, not a medical device and not medical advice.

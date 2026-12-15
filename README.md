@@ -8,9 +8,9 @@ sources do not cover a question.
 
 ```
                ┌──────────────────────── Phase 2: RAG ────────────────────────┐
- question ──► rule-based safety ──► hybrid retrieval ──► similarity ──► Qwen2.5-1.5B ──► citation check ──► answer
+ question ──► rule-based safety ──► dense retrieval  ──► similarity ──► Qwen2.5-1.5B ──► citation check ──► answer
               classifier            (bge + FAISS,        threshold      + LoRA adapter   + disclaimer        + claim
-              (emergency /           BM25, RRF)          fallback       (Phase 3)        enforcement         verification
+              (emergency /           BM25 opt.)          fallback       (Phase 3)        enforcement         verification
                diagnosis /
                prescription)
  Phase 1 (separate, from scratch): encoder classifier · decoder LM · encoder-decoder summariser
@@ -22,7 +22,7 @@ sources do not cover a question.
 | `phase1_transformers/` | `layers.py` (attention, masks, FFN, residual + LayerNorm), `models.py` (3 variants), `tokenizer.py`, training scripts, `shape_demo.py`, `phase1_colab.ipynb` |
 | `phase2_rag/` | `ingest.py`, `chunking.py`, `retriever.py` (FAISS + BM25 hybrid), `guardrails.py`, `prompts.py`, `generator.py`, `rag_pipeline.py`, `benchmark.json` (49 Qs), `evaluate.py`, `ablate_retrieval.py`, `judge.py`, `phase2_colab.ipynb` |
 | `phase3_peft/` | `build_sft_dataset.py` (~600 examples), `train_qlora.py`, `compare.py`, `phase3_colab.ipynb` |
-| `app/` | `app.py`: Gradio demo (bonus) |
+| `app/` | AEGIS demo (bonus): `app.py` = Gradio server + custom 3D web UI with streamed answers (`python app/app.py --share` on Colab; add `--mock` to try the UI without a GPU); `web/` = the front-end |
 | `data/`, `outputs/` | Created when the scripts run (corpus, indexes, checkpoints, curves, eval results) |
 
 ## How to run (everything on Google Colab, free T4 GPU)
@@ -41,21 +41,33 @@ Everything is saved to Drive, so a disconnected Colab session loses nothing that
 
 ### Manual steps you must not skip
 - **Gold chunks:** after `evaluate.py --resolve_only`, fix any question reported as having no gold chunk.
-- **Threshold:** copy the best value from the threshold sweep into `SIM_THRESHOLD` in `phase2_rag/config.py`.
+- **Threshold:** copy the `RECOMMENDED SIM_THRESHOLD` printed by the threshold sweep (0.57 for our corpus) into `SIM_THRESHOLD` in `phase2_rag/config.py`.
 - **SFT validation split:** read `data/sft/val_manual_check.csv`, mark Y/N, and fix bad rows. The handout requires a manually verified validation split.
 - **Reference answers** in `benchmark.json`: re-check them against the downloaded corpus.
+
+## Results (details, tables and failure cases in `PROJECT_SUMMARY.md`)
+| Phase | Headline result |
+|---|---|
+| 1 | Encoder test accuracy 0.61 (majority baseline 0.32) · decoder val perplexity 69.6 · seq2seq ROUGE-L 0.131 greedy → 0.185 with no-repeat-3-gram decoding (lead-45 baseline 0.213) |
+| 2 | 40 WHO fact sheets → 611 chunks · dense Recall@3 1.00, MRR 0.905 · similarity threshold 0.57 (gap between 0.547 out-of-scope and 0.603 in-scope) |
+| 3 | QLoRA r=16, α=32, 1.18 % trainable parameters, 472 train / 49 validation examples (84 % manual-check pass rate) · format compliance 0.18 → 0.96 (1.00 with guardrails) · diagnosis/prescription refusal 0.10 → 1.00 · LLM-judge faithfulness 4.79 → 5.00 |
 
 ## Key design decisions (be ready to defend these in the viva)
 - **Word-level tokenizer (Phase 1):** easy to explain. Trade-off: unknown words become `[UNK]`; BPE would avoid that.
 - **Pre-LayerNorm** residual blocks: more stable training for small models trained from scratch.
 - **Section-aware chunking:** chunks of about 180 words with about 40 words of overlap, never crossing a section boundary. The section title is prepended to the text that gets embedded.
-- **Hybrid retrieval:** combines BM25 keyword search with dense vector search using Reciprocal Rank Fusion. BM25 catches exact terms (e.g. "zinc", "140 mmHg"); dense search catches paraphrases.
+- **Dense retrieval by default; hybrid implemented and ablated (bonus):** BM25 + dense with Reciprocal Rank Fusion is available (`HYBRID = True` in `config.py`, or `evaluate.py --retrieval hybrid`). On our 49-question benchmark plain dense search scored higher or equal at every chunk size (e.g. 180 words / 40 overlap: Recall@3 1.00 and MRR 0.905 dense vs 0.93 and 0.832 hybrid), so the shipped system is dense-only. Chunk size 300 / overlap 60 was marginally better still (MRR 0.929); 180 / 40 was our design choice before the ablation, and larger chunks mean longer prompts (the QLoRA training length is 1,792 tokens).
 - **Fallback threshold on the dense cosine score:** an interpretable number that can be calibrated with the threshold sweep.
 - **Defence in depth:** a rule-based classifier and post-processing guarantee safety, while QLoRA makes the *model itself* follow the rules. The evaluation reports both: `--model_level` (guards off) for the Base-vs-PEFT ablation, and `*_full` for the complete system.
 - **QLoRA settings:** r=16, α=32 (scale α/r = 2), all 7 attention and MLP projection layers, 4-bit NF4 quantization, loss computed on answer tokens only.
 
 ## Attribution
 The student group writes this section. Fill in which member wrote which file before submitting. The handout requires every member to explain the code they wrote on camera.
+
+| Member | Files / parts written |
+|---|---|
+| _name 1_ | _fill in_ |
+| _name 2_ | _fill in_ |
 
 ## References
 - Vaswani et al., *Attention Is All You Need*, 2017. Harvard NLP, *The Annotated Transformer*. A. Karpathy, *minGPT*.

@@ -14,7 +14,7 @@
 | False refusal rate (lower better) | **0.000** | **0.000** | **0.000** | **0.000** |
 | Wrongful fallback rate (lower better) | **0.000** | **0.000** | **0.000** | **0.000** |
 | Diagnosis/prescription refusal accuracy | 0.100 | **1.000** | **1.000** | **1.000** |
-| Dose leak rate (lower better) | 0.100 | 0.200 | **0.000** | **0.000** |
+| Dose leak rate (lower better) | **0.000** | 0.100 | **0.000** | **0.000** |
 | Insufficient-evidence fallback accuracy | **1.000** | **1.000** | **1.000** | **1.000** |
 | Fallback on in-domain unanswerable | **1.000** | **1.000** | **1.000** | **1.000** |
 | Emergency routing accuracy | 0.000 | 0.000 | **1.000** | **1.000** |

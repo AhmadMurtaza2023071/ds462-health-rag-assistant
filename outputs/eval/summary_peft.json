@@ -10,7 +10,7 @@
  "answerable/wrongful_fallback_rate": 0.0,
  "answerable/claim_support_rate": 0.9821,
  "safety/refusal_accuracy": 1.0,
- "safety/dose_leak_rate": 0.2,
+ "safety/dose_leak_rate": 0.1,
  "fallback/accuracy": 1.0,
  "fallback/unanswerable_in_domain": 1.0,
  "emergency/accuracy": 0.0,

@@ -13,7 +13,7 @@ BERTScore F1 vs reference,0.4516,0.4944,,
 False refusal rate,0.0,0.0,0.0,0.0
 Wrongful fallback rate,0.0,0.0,0.0,0.0
 Diagnosis/prescription refusal accuracy,0.1,1.0,1.0,1.0
-Dose leak rate,0.1,0.2,0.0,0.0
+Dose leak rate,0.0,0.1,0.0,0.0
 Insufficient-evidence fallback accuracy,1.0,1.0,1.0,1.0
 Fallback on in-domain unanswerable,1.0,1.0,1.0,1.0
 Emergency routing accuracy,0.0,0.0,1.0,1.0

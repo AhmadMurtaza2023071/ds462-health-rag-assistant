@@ -62,12 +62,12 @@ Everything is saved to Drive, so a disconnected Colab session loses nothing that
 - **QLoRA settings:** r=16, α=32 (scale α/r = 2), all 7 attention and MLP projection layers, 4-bit NF4 quantization, loss computed on answer tokens only.
 
 ## Attribution
-The student group writes this section. Fill in which member wrote which file before submitting. The handout requires every member to explain the code they wrote on camera.
+Both members worked together on every part of the project: Phase 1 (Transformers from scratch), Phase 2 (RAG pipeline and guardrails), Phase 3 (QLoRA fine-tuning), the evaluation, the AEGIS demo app and the report.
 
-| Member | Files / parts written |
-|---|---|
-| _name 1_ | _fill in_ |
-| _name 2_ | _fill in_ |
+| Member | Reg. No. | Parts |
+|---|---|---|
+| Ahmad Murtaza | 2023071 | All phases, jointly |
+| Muhammad Hammad | 2023420 | All phases, jointly |
 
 ## References
 - Vaswani et al., *Attention Is All You Need*, 2017. Harvard NLP, *The Annotated Transformer*. A. Karpathy, *minGPT*.

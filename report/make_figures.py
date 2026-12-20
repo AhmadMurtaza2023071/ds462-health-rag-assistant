@@ -28,10 +28,10 @@ for src, dst in [
 # ---------------------------------------------------------------- architecture diagram
 GREEN, AMBER, BLUE, RED, GREY = "#1f9d7a", "#d9902f", "#3b7dd8", "#c9453f", "#555555"
 fig, ax = plt.subplots(figsize=(7.16, 2.55))
-ax.set_xlim(-11, 102)
+ax.set_xlim(-13.5, 102)
 ax.set_ylim(0, 36)
 ax.axis("off")
-FS = 5.3
+FS = 5.1
 
 
 def box(x, y, w, h, text, color, fs=FS, bold=False):
@@ -62,8 +62,8 @@ for label, w, c in cols:
     box(x, y0, w, h, label, c)
     pos.append((x, w))
     x += w + gap
-ax.text(-11, y0 + h / 2, "Question", ha="left", va="center", fontsize=6.2, fontweight="bold")
-arrow(-4.0, y0 + h / 2, -0.4, y0 + h / 2)
+ax.text(-13.5, y0 + h / 2, "Question", ha="left", va="center", fontsize=6.2, fontweight="bold")
+arrow(-3.2, y0 + h / 2, -0.4, y0 + h / 2)
 for i in range(len(pos) - 1):
     arrow(pos[i][0] + pos[i][1] + 0.2, y0 + h / 2, pos[i + 1][0] - 0.2, y0 + h / 2)
 
@@ -74,7 +74,7 @@ arrow(pos[-1][0] + pos[-1][1] / 2, y0 + h + 0.3, pos[-1][0] + pos[-1][1] / 2, y0
 
 # offline indexing box above retrieval
 rx, rw = pos[1]
-box(rx - 9, 28.6, rw + 18, 6.6, "Offline: 40 WHO fact sheets $\\rightarrow$ 611 section-aware chunks\n$\\rightarrow$ bge embeddings $\\rightarrow$ FAISS index", GREY, fs=5.2)
+box(rx - 15, 28.6, rw + 30, 6.6, "Offline: 40 WHO fact sheets $\\rightarrow$ 611 section-aware chunks\n$\\rightarrow$ bge embeddings $\\rightarrow$ FAISS index", GREY, fs=5.2)
 arrow(rx + rw / 2, 28.6, rx + rw / 2, y0 + h + 0.3, color=GREY, ls="--")
 
 # early exits below

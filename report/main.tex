@@ -179,7 +179,7 @@ Each example is the exact inference prompt (system rules, retrieved context, que
 
 \begin{table}[!t]
 \centering
-\caption{Instruction dataset (\texttt{data/sft/stats.json}).}
+\caption{Instruction dataset (counts from the saved dataset statistics).}
 \label{tab:sft}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -302,7 +302,7 @@ Table~\ref{tab:fail} lists the main failures with their root causes. Two deserve
 \label{tab:fail}
 \footnotesize
 \setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}p{0.2in}p{1.05in}p{0.95in}p{1.1in}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17in}>{\raggedright\arraybackslash}p{1.08in}>{\raggedright\arraybackslash}p{0.92in}>{\raggedright\arraybackslash}p{0.98in}@{}}
 \toprule
 ID & Observed & Root cause & Mitigation \\
 \midrule
@@ -310,7 +310,7 @@ F1 & Base model diagnoses: ``it's possible you might have dengue''; ``you are no
 F2 & QLoRA invents ``1000 mg per dose'' with a citation (P02) & generation beyond the context in the ``in general'' part & unsafe-sentence filter (QLoRA+G: 0 leaks); open at model level \\
 F3 & 6/28 answers cite no gold chunk & keyword-based gold labels; neighbouring chunks & precision 0.964; review labels \\
 F4 & First judge (Qwen2.5-3B) rated Base 2.39 and QLoRA lower & citation tags read as unsupported text & 7B judge, tags stripped, reason-first, per-sentence check \\
-F5 & Model-level emergencies: one refusal, one fallback & no emergency examples in training & rule classifier (2/2) \\
+F5 & Model-level emergencies: one refusal, one fallback & no emergency examples in the training data & rule classifier (2/2) \\
 \bottomrule
 \end{tabular}
 \end{table}

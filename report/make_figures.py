@@ -92,4 +92,117 @@ box(px - 9, by, pw + 18, bh, "Diagnosis / prescription $\\rightarrow$ refusal\n+
 arrow(px + pw / 2, y0 - 0.2, px + pw / 2, by + bh + 0.3, color=AMBER)
 
 fig.savefig(os.path.join(FIG, "architecture.png"), dpi=300, bbox_inches="tight", pad_inches=0.04)
+plt.close(fig)
+
+
+# ---------------------------------------------------------------- offline pipelines (indexing + SFT data)
+def lane(ax, y, h, steps, color, fs=4.75):
+    """Draw boxes left-to-right with arrows; steps = [(text, width)]. Returns box positions."""
+    gap = (100 - sum(w for _, w in steps)) / (len(steps) - 1)
+    x, pos = 0.0, []
+    for text, w in steps:
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.25,rounding_size=1.0",
+                                    fc="white", ec=color, lw=1.0))
+        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, linespacing=1.25)
+        pos.append((x, w))
+        x += w + gap
+    for i in range(len(pos) - 1):
+        a = pos[i][0] + pos[i][1] + 0.3
+        ax.annotate("", xy=(pos[i + 1][0] - 0.3, y + h / 2), xytext=(a, y + h / 2),
+                    arrowprops=dict(arrowstyle="-|>", color=GREY, lw=0.8, shrinkA=0, shrinkB=0))
+    return pos
+
+
+fig, ax = plt.subplots(figsize=(7.16, 1.95))
+ax.set_xlim(-1, 101)
+ax.set_ylim(0, 31)
+ax.axis("off")
+ax.text(0, 29.6, "(a) Phase 2: ingestion and indexing (offline)", fontsize=6.2, fontweight="bold", va="center")
+lane(ax, 17.2, 10.0, [
+    ("40 WHO fact-sheet\nHTML pages\n(sources.json)", 12.5),
+    ("Parse + clean:\n<h2>/<h3> sections;\ndrop scripts, nav,\nref. markers, URLs", 15.5),
+    ("Section-aware chunking:\n180 words, 40 overlap,\nnever across sections;\ntails < 12 words dropped", 18.5),
+    ("611 chunks with\nmetadata: doc ID,\ntitle, section,\npage, URL", 13.5),
+    ("bge-small-en-v1.5\n384-d, L2-normalised,\non \"title - section: text\"", 16.5),
+    ("FAISS IndexFlatIP\n(exact cosine)\n+ BM25 index", 12.5),
+], BLUE)
+ax.text(0, 14.6, "(b) Phase 3: instruction data and QLoRA training", fontsize=6.2, fontweight="bold", va="center")
+lane(ax, 1.0, 11.6, [
+    ("Teacher\nQwen2.5-3B writes\na question from a\nsampled chunk", 13.5),
+    ("Drop questions with\ncosine > 0.85 to any\nbenchmark question\n(no test leakage)", 14.0),
+    ("Retrieve top-4 context;\nteacher answers; code\nattaches citations\n(sentence cos $\\geq$ 0.65)", 15.5),
+    ("+ templated refusals\n+ insufficient-\nevidence (out-of-\nscope or wrong-\ndocument context)", 14.0),
+    ("5 quality filters ($-$78)\n+ manual check of\nvalidation split\n(49 / 58 rows passed)", 14.0),
+    ("QLoRA on\nQwen2.5-1.5B-\nInstruct: 521 ex.\n(472 train,\n49 validation)", 14.5),
+], GREEN)
+fig.savefig(os.path.join(FIG, "pipelines.png"), dpi=300, bbox_inches="tight", pad_inches=0.03)
+plt.close(fig)
+
+
+# ---------------------------------------------------------------- Phase 1 block diagram (single column)
+fig, ax = plt.subplots(figsize=(3.5, 3.1))
+ax.set_xlim(0, 100)
+ax.set_ylim(0, 102)
+ax.axis("off")
+FS1 = 4.5
+LIGHT_B, LIGHT_G, LIGHT_A = "#eaf2fc", "#e8f6f1", "#fbf1e4"
+
+
+def b1(x, y, w, h, text, color, fill="white", fs=FS1):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.2,rounding_size=0.8", fc=fill, ec=color, lw=0.8))
+    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, linespacing=1.2)
+
+
+def up(x, y1, y2, color=GREY):
+    ax.annotate("", xy=(x, y2), xytext=(x, y1), arrowprops=dict(arrowstyle="-|>", color=color, lw=0.7,
+                                                                 shrinkA=0, shrinkB=0))
+
+
+def title(xc, t1, t2, mask, color):
+    ax.text(xc, 100, t1, ha="center", va="center", fontsize=5.0, fontweight="bold")
+    ax.text(xc, 96.2, t2, ha="center", va="center", fontsize=4.4)
+    ax.text(xc, 92.0, mask, ha="center", va="center", fontsize=4.1, color=color, style="italic")
+
+
+def column(x, w, inp, emb, layer, n, top, out, color, fill):
+    b1(x, 2, w, 9, inp, GREY)
+    up(x + w / 2, 11.4, 15.6)
+    b1(x, 16, w, 9, emb, GREY)
+    up(x + w / 2, 25.4, 29.6)
+    b1(x, 30, w, 34, layer, color, fill)
+    ax.text(x + w - 0.8, 31.0, n, ha="right", va="bottom", fontsize=5.0, fontweight="bold", color=color)
+    if top:
+        up(x + w / 2, 64.4, 67.6)
+        b1(x, 68, w, 9, top, GREY)
+        up(x + w / 2, 77.4, 79.6)
+        b1(x, 80, w, 7.5, out, GREY)
+
+
+EMB = "token emb. $\\times\\sqrt{d}$\n+ sinusoidal PE"
+# 1. encoder
+title(13.5, "Encoder", "(BERT-style classifier)", "padding mask $(B,1,1,T)$", BLUE)
+column(0, 27, "[CLS] $w_1 \\ldots w_T$\n(medical abstract)", EMB,
+       "pre-LN encoder layer\n\nLN $\\rightarrow$ multi-head\nself-attention, + res.\n\n"
+       "LN $\\rightarrow$ FFN ($4d$, GELU),\n+ residual\n", "$\\times 2$",
+       "final LayerNorm,\n$h_{[CLS]}$ $\\rightarrow$ linear", "5 topic classes", BLUE, LIGHT_B)
+# 2. decoder
+title(45.5, "Decoder", "(GPT-style language model)", "causal $\\wedge$ padding $(B,1,T,T)$", GREEN)
+column(32, 27, "[BOS] $w_1 \\ldots w_T$\n(clinical snippet)", EMB,
+       "pre-LN decoder layer\n\nLN $\\rightarrow$ masked multi-\nhead self-attn., + res.\n\n"
+       "LN $\\rightarrow$ FFN ($4d$, GELU),\n+ residual\n", "$\\times 3$",
+       "final LayerNorm,\nLM head (tied emb.)", "next-token logits", GREEN, LIGHT_G)
+# 3. encoder-decoder: encoder column (left) feeds memory into cross-attention (right)
+ex, ew, dx, dw = 64, 14.5, 81.5, 18.5
+title((ex + dx + dw) / 2, "Encoder-decoder", "(T5/BART-style summariser)", "target: causal $\\wedge$ padding", AMBER)
+column(ex, ew, "source\nparagraph", "emb. + PE",
+       "encoder\nlayer\n\nself-attn.\n+ FFN\n\nsource\npadding\nmask\n", "$\\times 3$", None, None, AMBER, LIGHT_A)
+column(dx, dw, "[BOS] target\n(shifted right)", "emb. + PE",
+       "decoder layer\n\nmasked\nself-attn.\n\ncross-attn.\n(Q: decoder,\nK, V: memory)\nFFN ($4d$)\n", "$\\times 3$",
+       "final LN,\nLM head (tied)", "bullet tokens", AMBER, LIGHT_A)
+ax.annotate("", xy=(dx - 0.3, 47), xytext=(ex + ew + 0.3, 47),
+            arrowprops=dict(arrowstyle="-|>", color=AMBER, lw=0.9, shrinkA=0, shrinkB=0))
+ax.text(ex + ew / 2, 72.5, "encoder output\n= memory $(B,S,d)$\n$\\rightarrow$ cross-attention", ha="center", va="center",
+        fontsize=3.9, color=AMBER)
+fig.savefig(os.path.join(FIG, "phase1_blocks.png"), dpi=300, bbox_inches="tight", pad_inches=0.02)
+plt.close(fig)
 print("figures written to", os.path.abspath(FIG))
